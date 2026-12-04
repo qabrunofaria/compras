@@ -1,0 +1,312 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API de Compras",
+    "version": "1.0.0",
+    "description": "API REST para controle de compras: cadastro e login de usuários (JWT), catálogo de produtos e realização de compras.\n\n**Como autenticar:** faça login em `POST /api/auth/login`, copie o `token` e clique em **Authorize** informando apenas o token."
+  },
+  "servers": [{ "url": "http://localhost:3000/api", "description": "Local" }],
+  "tags": [
+    { "name": "Health", "description": "Saúde da API" },
+    { "name": "Autenticação", "description": "Cadastro e login de usuários" },
+    { "name": "Usuários", "description": "Dados do usuário autenticado" },
+    { "name": "Produtos", "description": "Catálogo de produtos" },
+    { "name": "Compras", "description": "Realização e consulta de compras" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["UP", "DOWN"], "example": "UP" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "uptimeSeconds": { "type": "integer", "example": 120 },
+          "version": { "type": "string", "example": "1.0.0" },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "database": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["up", "down"], "example": "up" },
+                  "users": { "type": "integer", "example": 3 },
+                  "products": { "type": "integer", "example": 8 },
+                  "purchases": { "type": "integer", "example": 3 }
+                }
+              },
+              "memory": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["up", "down"], "example": "up" },
+                  "rssMb": { "type": "number", "example": 52.3 },
+                  "heapUsedMb": { "type": "number", "example": 9.1 },
+                  "heapTotalMb": { "type": "number", "example": 12.4 },
+                  "limitMb": { "type": "integer", "example": 512 }
+                }
+              }
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 2 },
+          "name": { "type": "string", "example": "Maria Silva" },
+          "email": { "type": "string", "format": "email", "example": "maria@compras.com" },
+          "role": { "type": "string", "enum": ["admin", "customer"], "example": "customer" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["name", "email", "password"],
+        "properties": {
+          "name": { "type": "string", "example": "Ana Lima" },
+          "email": { "type": "string", "format": "email", "example": "ana@compras.com" },
+          "password": { "type": "string", "minLength": 6, "example": "ana12345" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "maria@compras.com" },
+          "password": { "type": "string", "example": "maria123" }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." },
+          "tokenType": { "type": "string", "example": "Bearer" },
+          "expiresIn": { "type": "string", "example": "1h" },
+          "user": { "$ref": "#/components/schemas/User" }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "name": { "type": "string", "example": "Arroz Branco 5kg" },
+          "description": { "type": "string", "example": "Arroz tipo 1, pacote de 5kg" },
+          "price": { "type": "number", "format": "float", "example": 27.9 },
+          "stock": { "type": "integer", "example": 50 },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ProductRequest": {
+        "type": "object",
+        "required": ["name", "price"],
+        "properties": {
+          "name": { "type": "string", "example": "Macarrão Espaguete 500g" },
+          "description": { "type": "string", "example": "Massa de sêmola" },
+          "price": { "type": "number", "format": "float", "minimum": 0.01, "example": 4.99 },
+          "stock": { "type": "integer", "minimum": 0, "example": 100 }
+        }
+      },
+      "PurchaseRequest": {
+        "type": "object",
+        "required": ["items", "paymentMethod"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["productId", "quantity"],
+              "properties": {
+                "productId": { "type": "integer", "example": 1 },
+                "quantity": { "type": "integer", "minimum": 1, "example": 2 }
+              }
+            }
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": ["pix", "cartao_credito", "cartao_debito", "boleto"],
+            "example": "pix"
+          }
+        },
+        "example": {
+          "items": [
+            { "productId": 1, "quantity": 2 },
+            { "productId": 4, "quantity": 6 }
+          ],
+          "paymentMethod": "pix"
+        }
+      },
+      "PurchaseItem": {
+        "type": "object",
+        "properties": {
+          "productId": { "type": "integer", "example": 1 },
+          "productName": { "type": "string", "example": "Arroz Branco 5kg" },
+          "unitPrice": { "type": "number", "example": 27.9 },
+          "quantity": { "type": "integer", "example": 2 },
+          "subtotal": { "type": "number", "example": 55.8 }
+        }
+      },
+      "Purchase": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 4 },
+          "userId": { "type": "integer", "example": 2 },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/PurchaseItem" } },
+          "paymentMethod": { "type": "string", "example": "pix" },
+          "status": { "type": "string", "example": "concluida" },
+          "total": { "type": "number", "example": 88.14 },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string", "example": "Dados inválidos" },
+          "details": {
+            "oneOf": [
+              { "type": "array", "items": { "type": "string" } },
+              { "type": "object" }
+            ]
+          },
+          "requestId": { "type": "string", "format": "uuid", "description": "Use para localizar o evento nos logs" }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": { "description": "Dados inválidos", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Unauthorized": { "description": "Token ausente, inválido ou expirado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Forbidden": { "description": "Perfil sem permissão", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "Recurso não encontrado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "parameters": {
+      "IdPath": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+    }
+  },
+  "paths": {
+    "/health": {
+      "servers": [{ "url": "http://localhost:3000", "description": "Local (raiz)" }],
+      "get": {
+        "tags": ["Health"],
+        "summary": "Verifica se a API está de pé e saudável",
+        "description": "Executa verificações internas (banco em memória e uso de memória do processo). Retorna 200 quando tudo está `UP` e 503 quando alguma verificação falha.",
+        "responses": {
+          "200": { "description": "API saudável", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } } },
+          "503": { "description": "API com problemas", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } } }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Autenticação"],
+        "summary": "Cadastrar usuário",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RegisterRequest" } } } },
+        "responses": {
+          "201": { "description": "Usuário criado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "409": { "description": "E-mail já cadastrado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Autenticação"],
+        "summary": "Login de usuário",
+        "description": "Retorna um token JWT a ser enviado no header `Authorization: Bearer <token>`.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "responses": {
+          "200": { "description": "Login realizado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "tags": ["Usuários"],
+        "summary": "Dados do usuário autenticado",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Usuário", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "tags": ["Produtos"],
+        "summary": "Listar produtos",
+        "parameters": [
+          { "name": "name", "in": "query", "required": false, "description": "Filtra pelo nome (contém, sem diferenciar maiúsculas)", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista de produtos", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Product" } } } } }
+        }
+      },
+      "post": {
+        "tags": ["Produtos"],
+        "summary": "Cadastrar produto (somente admin)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProductRequest" } } } },
+        "responses": {
+          "201": { "description": "Produto criado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Product" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "tags": ["Produtos"],
+        "summary": "Detalhar produto",
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": { "description": "Produto", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Product" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/purchases": {
+      "post": {
+        "tags": ["Compras"],
+        "summary": "Realizar compra",
+        "description": "Valida todos os itens e o estoque; se tudo estiver ok, dá baixa no estoque e registra a compra. Itens com o mesmo `productId` têm as quantidades somadas.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PurchaseRequest" } } } },
+        "responses": {
+          "201": { "description": "Compra realizada", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Purchase" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "422": { "description": "Estoque insuficiente", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      },
+      "get": {
+        "tags": ["Compras"],
+        "summary": "Listar minhas compras",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Compras do usuário autenticado", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Purchase" } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/purchases/{id}": {
+      "get": {
+        "tags": ["Compras"],
+        "summary": "Detalhar uma compra minha",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdPath" }],
+        "responses": {
+          "200": { "description": "Compra", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Purchase" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de conformidade com JSON Schema — API de Compras</title>
+<style>
+:root{--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--bg:#f6f8fa;--bd:#d0d7de}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#1f2328;background:#fff}
+main{max-width:1200px;margin:0 auto;padding:32px 24px}
+h1{font-size:26px;margin:0 0 8px}h2{font-size:20px;margin:32px 0 12px}
+.meta{color:#59636e;font-size:14px;line-height:1.6}
+.cards{display:flex;gap:12px;margin:20px 0}.card{border:1px solid var(--bd);border-radius:8px;padding:12px 18px;min-width:140px}
+.card b{display:block;font-size:26px}.card span{color:#59636e;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--bd);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg)}code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn)}
+details{border:1px solid var(--bd);border-radius:8px;margin:10px 0}summary{cursor:pointer;padding:10px 14px;background:var(--bg);border-radius:8px;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--bd);border-radius:8px 8px 0 0}
+.body{padding:12px 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+h4{margin:10px 0 6px;font-size:14px}pre{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px;overflow:auto;max-height:420px;font-size:12.5px;margin:0}
+ul{margin:4px 0;padding-left:20px;font-size:14px}
+</style></head><body><main>
+<h1>Relatório de conformidade com o JSON Schema — API de Compras</h1>
+<div class="meta">
+Execução: 2026-12-04T00:20:46.055Z<br>
+Alvo: <code>http://localhost:3000</code><br>
+Especificação: <code>docs/swagger.json</code> (OpenAPI 3.0.3). O caminho informado, <code>src/docs/swagger.json</code>, não existe no projeto.<br>
+Escopo: só a validação do corpo de cada resposta contra o schema declarado para a operação (verbo + endpoint) e o status code. Nenhuma outra técnica de teste foi aplicada.<br>
+Critérios que reprovam: status diferente do esperado, Content-Type que não seja JSON, e violações de <code>type</code> (integer × number), <code>enum</code>, <code>format</code> (date-time, email, uuid), <code>oneOf</code>, <code>required</code>, <code>minimum</code>, <code>minItems</code>, <code>items</code> e <code>additionalProperties</code>.
+Campos a mais ou a menos aparecem como <span class="warn">observações</span>: o swagger não declara <code>required</code> nem <code>additionalProperties: false</code> nos schemas de resposta, então eles não violam o contrato.
+</div>
+<div class="cards">
+<div class="card"><b>29</b><span>verificações</span></div>
+<div class="card"><b class="ok">29</b><span>em conformidade</span></div>
+<div class="card"><b class="bad">0</b><span>fora de conformidade</span></div>
+<div class="card"><b class="warn">14</b><span>com observações</span></div>
+</div>
+<h2>Resumo</h2>
+<table><thead><tr><th>ID</th><th>Operação</th><th>Status esperado</th><th>Status recebido</th><th>Cenário</th><th>Resultado</th></tr></thead><tbody>
+<tr><td><a href="#CT01">CT01</a></td><td><code>GET /health</code></td><td>200</td><td>200</td><td>API saudável</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT02">CT02</a></td><td><code>GET /health</code></td><td>503</td><td>503</td><td>API com problemas (instância auxiliar na porta 3101 com HEALTH_MEMORY_LIMIT_MB=1)</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT03">CT03</a></td><td><code>POST /api/auth/register</code></td><td>201</td><td>201</td><td>Usuário criado</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT04">CT04</a></td><td><code>POST /api/auth/register</code></td><td>400</td><td>400</td><td>Dados inválidos (sem password)</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT05">CT05</a></td><td><code>POST /api/auth/register</code></td><td>409</td><td>409</td><td>E-mail já cadastrado</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT06">CT06</a></td><td><code>POST /api/auth/login</code></td><td>200</td><td>200</td><td>Login realizado</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT07">CT07</a></td><td><code>POST /api/auth/login</code></td><td>400</td><td>400</td><td>Dados inválidos (sem password)</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT08">CT08</a></td><td><code>POST /api/auth/login</code></td><td>401</td><td>401</td><td>Credenciais incorretas</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT09">CT09</a></td><td><code>GET /api/users/me</code></td><td>200</td><td>200</td><td>Usuário autenticado</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT10">CT10</a></td><td><code>GET /api/users/me</code></td><td>401</td><td>401</td><td>Sem token</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT11">CT11</a></td><td><code>GET /api/products</code></td><td>200</td><td>200</td><td>Lista de produtos</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT12">CT12</a></td><td><code>POST /api/products</code></td><td>201</td><td>201</td><td>Produto criado (admin)</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT13">CT13</a></td><td><code>POST /api/products</code></td><td>400</td><td>400</td><td>Dados inválidos (sem name e price)</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT14">CT14</a></td><td><code>POST /api/products</code></td><td>401</td><td>401</td><td>Sem token</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT15">CT15</a></td><td><code>POST /api/products</code></td><td>403</td><td>403</td><td>Perfil customer sem permissão</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT16">CT16</a></td><td><code>GET /api/products/{id}</code></td><td>200</td><td>200</td><td>Produto encontrado</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT17">CT17</a></td><td><code>GET /api/products/{id}</code></td><td>400</td><td>400</td><td>ID inválido</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT18">CT18</a></td><td><code>GET /api/products/{id}</code></td><td>404</td><td>404</td><td>Produto inexistente</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT19">CT19</a></td><td><code>POST /api/purchases</code></td><td>201</td><td>201</td><td>Compra realizada</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT20">CT20</a></td><td><code>POST /api/purchases</code></td><td>400</td><td>400</td><td>Dados inválidos (items vazio)</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT21">CT21</a></td><td><code>POST /api/purchases</code></td><td>401</td><td>401</td><td>Sem token</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT22">CT22</a></td><td><code>POST /api/purchases</code></td><td>404</td><td>404</td><td>Produto inexistente</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT23">CT23</a></td><td><code>POST /api/purchases</code></td><td>422</td><td>422</td><td>Estoque insuficiente (produto 8, estoque 0)</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT24">CT24</a></td><td><code>GET /api/purchases</code></td><td>200</td><td>200</td><td>Compras do usuário</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT25">CT25</a></td><td><code>GET /api/purchases</code></td><td>401</td><td>401</td><td>Sem token</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT26">CT26</a></td><td><code>GET /api/purchases/{id}</code></td><td>200</td><td>200</td><td>Compra encontrada (compra 1 da Maria)</td><td class="ok">✔ Conforme</td></tr>
+<tr><td><a href="#CT27">CT27</a></td><td><code>GET /api/purchases/{id}</code></td><td>400</td><td>400</td><td>ID inválido</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT28">CT28</a></td><td><code>GET /api/purchases/{id}</code></td><td>401</td><td>401</td><td>Sem token</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+<tr><td><a href="#CT29">CT29</a></td><td><code>GET /api/purchases/{id}</code></td><td>404</td><td>404</td><td>Compra inexistente</td><td class="ok">✔ Conforme <span class="warn">(1 obs.)</span></td></tr>
+</tbody></table>
+<h2>Detalhes</h2>
+<details id="CT01"><summary><span class="ok">✔</span> CT01 — <code>GET /health</code> → 200 · API saudável</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/health
+</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "UP",
+        "DOWN"
+      ],
+      "example": "UP"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "uptimeSeconds": {
+      "type": "integer",
+      "example": 120
+    },
+    "version": {
+      "type": "string",
+      "example": "1.0.0"
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "database": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "up",
+                "down"
+              ],
+              "example": "up"
+            },
+            "users": {
+              "type": "integer",
+              "example": 3
+            },
+            "products": {
+              "type": "integer",
+              "example": 8
+            },
+            "purchases": {
+              "type": "integer",
+              "example": 3
+            }
+          }
+        },
+        "memory": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "up",
+                "down"
+              ],
+              "example": "up"
+            },
+            "rssMb": {
+              "type": "number",
+              "example": 52.3
+            },
+            "heapUsedMb": {
+              "type": "number",
+              "example": 9.1
+            },
+            "heapTotalMb": {
+              "type": "number",
+              "example": 12.4
+            },
+            "limitMb": {
+              "type": "integer",
+              "example": 512
+            }
+          }
+        }
+      }
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 200)</h4><pre>{
+  "status": "UP",
+  "timestamp": "2026-12-04T00:20:45.394Z",
+  "uptimeSeconds": 178,
+  "version": "1.0.0",
+  "checks": {
+    "database": {
+      "status": "up",
+      "users": 3,
+      "products": 8,
+      "purchases": 3
+    },
+    "memory": {
+      "status": "up",
+      "rssMb": 52.75,
+      "heapUsedMb": 10.14,
+      "heapTotalMb": 11.88,
+      "limitMb": 512
+    }
+  }
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT02"><summary><span class="ok">✔</span> CT02 — <code>GET /health</code> → 503 · API com problemas (instância auxiliar na porta 3101 com HEALTH_MEMORY_LIMIT_MB=1)</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3101/health
+</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 503)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "UP",
+        "DOWN"
+      ],
+      "example": "UP"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "uptimeSeconds": {
+      "type": "integer",
+      "example": 120
+    },
+    "version": {
+      "type": "string",
+      "example": "1.0.0"
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "database": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "up",
+                "down"
+              ],
+              "example": "up"
+            },
+            "users": {
+              "type": "integer",
+              "example": 3
+            },
+            "products": {
+              "type": "integer",
+              "example": 8
+            },
+            "purchases": {
+              "type": "integer",
+              "example": 3
+            }
+          }
+        },
+        "memory": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "up",
+                "down"
+              ],
+              "example": "up"
+            },
+            "rssMb": {
+              "type": "number",
+              "example": 52.3
+            },
+            "heapUsedMb": {
+              "type": "number",
+              "example": 9.1
+            },
+            "heapTotalMb": {
+              "type": "number",
+              "example": 12.4
+            },
+            "limitMb": {
+              "type": "integer",
+              "example": 512
+            }
+          }
+        }
+      }
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 503)</h4><pre>{
+  "status": "DOWN",
+  "timestamp": "2026-12-04T00:20:45.830Z",
+  "uptimeSeconds": 0,
+  "version": "1.0.0",
+  "checks": {
+    "database": {
+      "status": "up",
+      "users": 3,
+      "products": 8,
+      "purchases": 3
+    },
+    "memory": {
+      "status": "down",
+      "rssMb": 60.93,
+      "heapUsedMb": 10.76,
+      "heapTotalMb": 16.88,
+      "limitMb": 1
+    }
+  }
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT03"><summary><span class="ok">✔</span> CT03 — <code>POST /api/auth/register</code> → 201 · Usuário criado</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ana Lima",
+  "email": "ana.1796343645393@compras.com",
+  "password": "ana12345"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 201)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "example": 2
+    },
+    "name": {
+      "type": "string",
+      "example": "Maria Silva"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "example": "maria@compras.com"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "customer"
+      ],
+      "example": "customer"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 201)</h4><pre>{
+  "id": 4,
+  "name": "Ana Lima",
+  "email": "ana.1796343645393@compras.com",
+  "role": "customer",
+  "createdAt": "2026-12-04T00:20:45.890Z"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT04"><summary><span class="ok">✔</span> CT04 — <code>POST /api/auth/register</code> → 400 · Dados inválidos (sem password)</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sem Senha",
+  "email": "sem.1796343645393@compras.com"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 400)</h4><pre>{
+  "error": "Dados inválidos",
+  "details": [
+    "password deve ter ao menos 6 caracteres"
+  ],
+  "requestId": "956261ac-aa6e-4d5b-8a0c-77788d34ec42"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT05"><summary><span class="ok">✔</span> CT05 — <code>POST /api/auth/register</code> → 409 · E-mail já cadastrado</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Maria",
+  "email": "maria@compras.com",
+  "password": "maria123"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 409)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 409)</h4><pre>{
+  "error": "E-mail já cadastrado",
+  "requestId": "ae1b182d-d313-4727-885a-7858338ba245"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT06"><summary><span class="ok">✔</span> CT06 — <code>POST /api/auth/login</code> → 200 · Login realizado</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@compras.com",
+  "password": "maria123"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string",
+      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    },
+    "tokenType": {
+      "type": "string",
+      "example": "Bearer"
+    },
+    "expiresIn": {
+      "type": "string",
+      "example": "1h"
+    },
+    "user": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "example": 2
+        },
+        "name": {
+          "type": "string",
+          "example": "Maria Silva"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "example": "maria@compras.com"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "customer"
+          ],
+          "example": "customer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 200)</h4><pre>{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibWFyaWFAY29tcHJhcy5jb20iLCJyb2xlIjoiY3VzdG9tZXIiLCJpYXQiOjE3OTYzNDM2NDUsImV4cCI6MTc5NjM0NzI0NX0.5fNYIgB_SHtTxzmKJLlHTB1uz3UxSNOfrUQbKWTfwNg",
+  "tokenType": "Bearer",
+  "expiresIn": "1h",
+  "user": {
+    "id": 2,
+    "name": "Maria Silva",
+    "email": "maria@compras.com",
+    "role": "customer",
+    "createdAt": "2026-12-04T00:17:49.181Z"
+  }
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT07"><summary><span class="ok">✔</span> CT07 — <code>POST /api/auth/login</code> → 400 · Dados inválidos (sem password)</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@compras.com"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 400)</h4><pre>{
+  "error": "email e password são obrigatórios",
+  "requestId": "87a6caf3-532a-4c74-b8b1-dae9066853cb"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT08"><summary><span class="ok">✔</span> CT08 — <code>POST /api/auth/login</code> → 401 · Credenciais incorretas</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@compras.com",
+  "password": "senhaErrada"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 401)</h4><pre>{
+  "error": "E-mail ou senha inválidos",
+  "requestId": "8cef4047-1a9d-42e5-9ee5-d446bc943d94"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT09"><summary><span class="ok">✔</span> CT09 — <code>GET /api/users/me</code> → 200 · Usuário autenticado</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/users/me
+Authorization: Bearer eyJhbGciOiJI…</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "example": 2
+    },
+    "name": {
+      "type": "string",
+      "example": "Maria Silva"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "example": "maria@compras.com"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "customer"
+      ],
+      "example": "customer"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 200)</h4><pre>{
+  "id": 2,
+  "name": "Maria Silva",
+  "email": "maria@compras.com",
+  "role": "customer",
+  "createdAt": "2026-12-04T00:17:49.181Z"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT10"><summary><span class="ok">✔</span> CT10 — <code>GET /api/users/me</code> → 401 · Sem token</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/users/me
+</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 401)</h4><pre>{
+  "error": "Token não informado",
+  "requestId": "97bd418c-97eb-48dd-95ac-f6965c46907b"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT11"><summary><span class="ok">✔</span> CT11 — <code>GET /api/products</code> → 200 · Lista de produtos</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/products
+</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 1
+      },
+      "name": {
+        "type": "string",
+        "example": "Arroz Branco 5kg"
+      },
+      "description": {
+        "type": "string",
+        "example": "Arroz tipo 1, pacote de 5kg"
+      },
+      "price": {
+        "type": "number",
+        "format": "float",
+        "example": 27.9
+      },
+      "stock": {
+        "type": "integer",
+        "example": 50
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 200)</h4><pre>[
+  {
+    "id": 1,
+    "name": "Arroz Branco 5kg",
+    "description": "Arroz tipo 1, pacote de 5kg",
+    "price": 27.9,
+    "stock": 50,
+    "createdAt": "2026-12-04T00:17:49.237Z"
+  },
+  {
+    "id": 2,
+    "name": "Feijão Carioca 1kg",
+    "description": "Feijão carioca tipo 1",
+    "price": 8.49,
+    "stock": 80,
+    "createdAt": "2026-12-04T00:17:49.237Z"
+  },
+  {
+    "id": 3,
+    "name": "Café Torrado 500g",
+    "description": "Café torrado e moído",
+    "price": 18.75,
+    "stock": 30,
+    "createdAt": "2026-12-04T00:17:49.238Z"
+  },
+  {
+    "id": 4,
+    "name": "Leite Integral 1L",
+    "description": "Leite UHT integral",
+    "price": 5.39,
+    "stock": 120,
+    "createdAt": "2026-12-04T00:17:49.238Z"
+  },
+  {
+    "id": 5,
+    "name": "Azeite Extra Virgem 500ml",
+    "description": "Azeite de oliva extra virgem",
+    "price": 39.9,
+    "stock": 15,
+    "createdAt": "2026-12-04T00:17:49.238Z"
+  },
+  {
+    "id": 6,
+    "name": "Sabão em Pó 1,6kg",
+    "description": "Sabão em pó para roupas",
+    "price": 22.5,
+    "stock": 25,
+    "createdAt": "2026-12-04T00:17:49.238Z"
+  },
+  {
+    "id": 7,
+    "name": "Papel Higiênico 12un",
+    "description": "Folha dupla, 12 rolos",
+    "price": 24.99,
+    "stock": 40,
+    "createdAt": "2026-12-04T00:17:49.238Z"
+  },
+  {
+    "id": 8,
+    "name": "Chocolate ao Leite 90g",
+    "description": "Barra de chocolate ao leite",
+    "price": 6.99,
+    "stock": 0,
+    "createdAt": "2026-12-04T00:17:49.238Z"
+  }
+]</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT12"><summary><span class="ok">✔</span> CT12 — <code>POST /api/products</code> → 201 · Produto criado (admin)</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/products
+Authorization: Bearer eyJhbGciOiJI…
+Content-Type: application/json
+
+{
+  "name": "Macarrão Espaguete 500g 1796343645393",
+  "description": "Massa de sêmola",
+  "price": 4.99,
+  "stock": 100
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 201)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "example": 1
+    },
+    "name": {
+      "type": "string",
+      "example": "Arroz Branco 5kg"
+    },
+    "description": {
+      "type": "string",
+      "example": "Arroz tipo 1, pacote de 5kg"
+    },
+    "price": {
+      "type": "number",
+      "format": "float",
+      "example": 27.9
+    },
+    "stock": {
+      "type": "integer",
+      "example": 50
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 201)</h4><pre>{
+  "id": 9,
+  "name": "Macarrão Espaguete 500g 1796343645393",
+  "description": "Massa de sêmola",
+  "price": 4.99,
+  "stock": 100,
+  "createdAt": "2026-12-04T00:20:46.023Z"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT13"><summary><span class="ok">✔</span> CT13 — <code>POST /api/products</code> → 400 · Dados inválidos (sem name e price)</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/products
+Authorization: Bearer eyJhbGciOiJI…
+Content-Type: application/json
+
+{
+  "description": "Sem nome"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 400)</h4><pre>{
+  "error": "Dados inválidos",
+  "details": [
+    "name é obrigatório",
+    "price deve ser um número maior que zero"
+  ],
+  "requestId": "346b0716-9cee-4f6b-bd0c-73904093bb55"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT14"><summary><span class="ok">✔</span> CT14 — <code>POST /api/products</code> → 401 · Sem token</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/products
+Content-Type: application/json
+
+{
+  "name": "X",
+  "price": 1
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 401)</h4><pre>{
+  "error": "Token não informado",
+  "requestId": "925608f7-fa03-40ab-aac6-6937b617b606"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT15"><summary><span class="ok">✔</span> CT15 — <code>POST /api/products</code> → 403 · Perfil customer sem permissão</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/products
+Authorization: Bearer eyJhbGciOiJI…
+Content-Type: application/json
+
+{
+  "name": "X",
+  "price": 1
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 403)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 403)</h4><pre>{
+  "error": "Acesso negado",
+  "requestId": "654dfb4d-f172-4fc2-b140-7aaddad783bb"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT16"><summary><span class="ok">✔</span> CT16 — <code>GET /api/products/{id}</code> → 200 · Produto encontrado</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/products/1
+</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "example": 1
+    },
+    "name": {
+      "type": "string",
+      "example": "Arroz Branco 5kg"
+    },
+    "description": {
+      "type": "string",
+      "example": "Arroz tipo 1, pacote de 5kg"
+    },
+    "price": {
+      "type": "number",
+      "format": "float",
+      "example": 27.9
+    },
+    "stock": {
+      "type": "integer",
+      "example": 50
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 200)</h4><pre>{
+  "id": 1,
+  "name": "Arroz Branco 5kg",
+  "description": "Arroz tipo 1, pacote de 5kg",
+  "price": 27.9,
+  "stock": 50,
+  "createdAt": "2026-12-04T00:17:49.237Z"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT17"><summary><span class="ok">✔</span> CT17 — <code>GET /api/products/{id}</code> → 400 · ID inválido</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/products/abc
+</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 400)</h4><pre>{
+  "error": "id deve ser um inteiro positivo",
+  "requestId": "6e928804-0665-4539-87af-4f57bf73daa3"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT18"><summary><span class="ok">✔</span> CT18 — <code>GET /api/products/{id}</code> → 404 · Produto inexistente</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/products/99999
+</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 404)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 404)</h4><pre>{
+  "error": "Produto não encontrado",
+  "requestId": "a9a6be1e-129d-4559-b1aa-1ea9e70a93af"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT19"><summary><span class="ok">✔</span> CT19 — <code>POST /api/purchases</code> → 201 · Compra realizada</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/purchases
+Authorization: Bearer eyJhbGciOiJI…
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    },
+    {
+      "productId": 4,
+      "quantity": 2
+    }
+  ],
+  "paymentMethod": "pix"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 201)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "example": 4
+    },
+    "userId": {
+      "type": "integer",
+      "example": 2
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "example": 1
+          },
+          "productName": {
+            "type": "string",
+            "example": "Arroz Branco 5kg"
+          },
+          "unitPrice": {
+            "type": "number",
+            "example": 27.9
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 2
+          },
+          "subtotal": {
+            "type": "number",
+            "example": 55.8
+          }
+        }
+      }
+    },
+    "paymentMethod": {
+      "type": "string",
+      "example": "pix"
+    },
+    "status": {
+      "type": "string",
+      "example": "concluida"
+    },
+    "total": {
+      "type": "number",
+      "example": 88.14
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 201)</h4><pre>{
+  "id": 4,
+  "userId": 2,
+  "items": [
+    {
+      "productId": 1,
+      "productName": "Arroz Branco 5kg",
+      "unitPrice": 27.9,
+      "quantity": 1,
+      "subtotal": 27.9
+    },
+    {
+      "productId": 4,
+      "productName": "Leite Integral 1L",
+      "unitPrice": 5.39,
+      "quantity": 2,
+      "subtotal": 10.78
+    }
+  ],
+  "paymentMethod": "pix",
+  "status": "concluida",
+  "total": 38.68,
+  "createdAt": "2026-12-04T00:20:46.036Z"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT20"><summary><span class="ok">✔</span> CT20 — <code>POST /api/purchases</code> → 400 · Dados inválidos (items vazio)</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/purchases
+Authorization: Bearer eyJhbGciOiJI…
+Content-Type: application/json
+
+{
+  "items": [],
+  "paymentMethod": "pix"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 400)</h4><pre>{
+  "error": "Dados inválidos",
+  "details": [
+    "items deve ser uma lista com ao menos um produto"
+  ],
+  "requestId": "3261b8ea-2f5c-47d1-bd09-aa1a86bb2c33"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT21"><summary><span class="ok">✔</span> CT21 — <code>POST /api/purchases</code> → 401 · Sem token</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/purchases
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 1
+    }
+  ],
+  "paymentMethod": "pix"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 401)</h4><pre>{
+  "error": "Token não informado",
+  "requestId": "2691fc5f-3fb4-452e-a81e-355b199cd03e"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT22"><summary><span class="ok">✔</span> CT22 — <code>POST /api/purchases</code> → 404 · Produto inexistente</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/purchases
+Authorization: Bearer eyJhbGciOiJI…
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": 99999,
+      "quantity": 1
+    }
+  ],
+  "paymentMethod": "pix"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 404)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 404)</h4><pre>{
+  "error": "Produto 99999 não encontrado",
+  "requestId": "75fb4da8-9384-4046-9f5c-ed2f2608f07f"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT23"><summary><span class="ok">✔</span> CT23 — <code>POST /api/purchases</code> → 422 · Estoque insuficiente (produto 8, estoque 0)</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>POST http://localhost:3000/api/purchases
+Authorization: Bearer eyJhbGciOiJI…
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": 8,
+      "quantity": 1
+    }
+  ],
+  "paymentMethod": "pix"
+}</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 422)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 422)</h4><pre>{
+  "error": "Estoque insuficiente para o produto \"Chocolate ao Leite 90g\"",
+  "details": {
+    "productId": 8,
+    "requested": 1,
+    "available": 0
+  },
+  "requestId": "a0d73204-66bf-4141-b456-f84c34e3762c"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT24"><summary><span class="ok">✔</span> CT24 — <code>GET /api/purchases</code> → 200 · Compras do usuário</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/purchases
+Authorization: Bearer eyJhbGciOiJI…</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "example": 4
+      },
+      "userId": {
+        "type": "integer",
+        "example": 2
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "productId": {
+              "type": "integer",
+              "example": 1
+            },
+            "productName": {
+              "type": "string",
+              "example": "Arroz Branco 5kg"
+            },
+            "unitPrice": {
+              "type": "number",
+              "example": 27.9
+            },
+            "quantity": {
+              "type": "integer",
+              "example": 2
+            },
+            "subtotal": {
+              "type": "number",
+              "example": 55.8
+            }
+          }
+        }
+      },
+      "paymentMethod": {
+        "type": "string",
+        "example": "pix"
+      },
+      "status": {
+        "type": "string",
+        "example": "concluida"
+      },
+      "total": {
+        "type": "number",
+        "example": 88.14
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 200)</h4><pre>[
+  {
+    "id": 1,
+    "userId": 2,
+    "items": [
+      {
+        "productId": 1,
+        "productName": "Arroz Branco 5kg",
+        "unitPrice": 27.9,
+        "quantity": 1,
+        "subtotal": 27.9
+      },
+      {
+        "productId": 2,
+        "productName": "Feijão Carioca 1kg",
+        "unitPrice": 8.49,
+        "quantity": 2,
+        "subtotal": 16.98
+      },
+      {
+        "productId": 4,
+        "productName": "Leite Integral 1L",
+        "unitPrice": 5.39,
+        "quantity": 6,
+        "subtotal": 32.34
+      }
+    ],
+    "paymentMethod": "pix",
+    "status": "concluida",
+    "total": 77.22,
+    "createdAt": "2026-11-20T14:32:00.000Z"
+  },
+  {
+    "id": 2,
+    "userId": 2,
+    "items": [
+      {
+        "productId": 3,
+        "productName": "Café Torrado 500g",
+        "unitPrice": 18.75,
+        "quantity": 2,
+        "subtotal": 37.5
+      },
+      {
+        "productId": 5,
+        "productName": "Azeite Extra Virgem 500ml",
+        "unitPrice": 39.9,
+        "quantity": 1,
+        "subtotal": 39.9
+      }
+    ],
+    "paymentMethod": "cartao_credito",
+    "status": "concluida",
+    "total": 77.4,
+    "createdAt": "2026-11-27T10:05:00.000Z"
+  },
+  {
+    "id": 4,
+    "userId": 2,
+    "items": [
+      {
+        "productId": 1,
+        "productName": "Arroz Branco 5kg",
+        "unitPrice": 27.9,
+        "quantity": 1,
+        "subtotal": 27.9
+      },
+      {
+        "productId": 4,
+        "productName": "Leite Integral 1L",
+        "unitPrice": 5.39,
+        "quantity": 2,
+        "subtotal": 10.78
+      }
+    ],
+    "paymentMethod": "pix",
+    "status": "concluida",
+    "total": 38.68,
+    "createdAt": "2026-12-04T00:20:46.036Z"
+  }
+]</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT25"><summary><span class="ok">✔</span> CT25 — <code>GET /api/purchases</code> → 401 · Sem token</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/purchases
+</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 401)</h4><pre>{
+  "error": "Token não informado",
+  "requestId": "8efe7014-ed0b-4d6a-8798-87e87a9fac0d"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT26"><summary><span class="ok">✔</span> CT26 — <code>GET /api/purchases/{id}</code> → 200 · Compra encontrada (compra 1 da Maria)</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/purchases/1
+Authorization: Bearer eyJhbGciOiJI…</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 200)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer",
+      "example": 4
+    },
+    "userId": {
+      "type": "integer",
+      "example": 2
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "example": 1
+          },
+          "productName": {
+            "type": "string",
+            "example": "Arroz Branco 5kg"
+          },
+          "unitPrice": {
+            "type": "number",
+            "example": 27.9
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 2
+          },
+          "subtotal": {
+            "type": "number",
+            "example": 55.8
+          }
+        }
+      }
+    },
+    "paymentMethod": {
+      "type": "string",
+      "example": "pix"
+    },
+    "status": {
+      "type": "string",
+      "example": "concluida"
+    },
+    "total": {
+      "type": "number",
+      "example": 88.14
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 200)</h4><pre>{
+  "id": 1,
+  "userId": 2,
+  "items": [
+    {
+      "productId": 1,
+      "productName": "Arroz Branco 5kg",
+      "unitPrice": 27.9,
+      "quantity": 1,
+      "subtotal": 27.9
+    },
+    {
+      "productId": 2,
+      "productName": "Feijão Carioca 1kg",
+      "unitPrice": 8.49,
+      "quantity": 2,
+      "subtotal": 16.98
+    },
+    {
+      "productId": 4,
+      "productName": "Leite Integral 1L",
+      "unitPrice": 5.39,
+      "quantity": 6,
+      "subtotal": 32.34
+    }
+  ],
+  "paymentMethod": "pix",
+  "status": "concluida",
+  "total": 77.22,
+  "createdAt": "2026-11-20T14:32:00.000Z"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+
+</div></details>
+<details id="CT27"><summary><span class="ok">✔</span> CT27 — <code>GET /api/purchases/{id}</code> → 400 · ID inválido</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/purchases/abc
+Authorization: Bearer eyJhbGciOiJI…</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 400)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 400)</h4><pre>{
+  "error": "id deve ser um inteiro positivo",
+  "requestId": "b7b5bbf9-9dda-4554-b02f-b5e45da9e4ce"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT28"><summary><span class="ok">✔</span> CT28 — <code>GET /api/purchases/{id}</code> → 401 · Sem token</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/purchases/1
+</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 401)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 401)</h4><pre>{
+  "error": "Token não informado",
+  "requestId": "22b0215a-9214-4720-8f38-f4b6702fe82f"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+<details id="CT29"><summary><span class="ok">✔</span> CT29 — <code>GET /api/purchases/{id}</code> → 404 · Compra inexistente</summary><div class="body">
+<h4>1) Requisição enviada</h4><pre>GET http://localhost:3000/api/purchases/99999
+Authorization: Bearer eyJhbGciOiJI…</pre>
+<div class="grid"><div><h4>2) JSON Schema esperado (status 404)</h4><pre>{
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "string",
+      "example": "Dados inválidos"
+    },
+    "details": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Use para localizar o evento nos logs"
+    }
+  }
+}</pre></div>
+<div><h4>3) Corpo da resposta (status 404)</h4><pre>{
+  "error": "Compra não encontrada",
+  "requestId": "b3a44e5e-3726-426f-b492-1fc37640f349"
+}</pre></div></div>
+<h4>4) Possíveis erros identificados</h4><p class="ok">Nenhum erro: o corpo está em conformidade com o schema.</p>
+<h4 class="warn">Observações (não violam o schema)</h4><ul class="warn"><li>$: propriedade "details" declarada no schema não veio na resposta</li></ul>
+</div></details>
+</main></body></html>

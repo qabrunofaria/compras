@@ -1,0 +1,8 @@
+{
+  "novoProduto": { "name": "Macarrão Espaguete 500g", "description": "Massa de sêmola", "price": 4.99, "stock": 100 },
+  "produtoSemNomeEPreco": { "description": "Sem nome" },
+  "produtoSimples": { "name": "Produto Teste", "price": 1 },
+  "idExistente": 1,
+  "idInvalido": "abc",
+  "idInexistente": 99999
+}

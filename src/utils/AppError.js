@@ -1,0 +1,17 @@
+class AppError extends Error {
+  constructor(message, statusCode = 400, details) {
+    super(message);
+    this.name = 'AppError';
+    this.statusCode = statusCode;
+    this.details = details;
+  }
+
+  static badRequest(message, details) { return new AppError(message, 400, details); }
+  static unauthorized(message = 'Não autorizado') { return new AppError(message, 401); }
+  static forbidden(message = 'Acesso negado') { return new AppError(message, 403); }
+  static notFound(message = 'Recurso não encontrado') { return new AppError(message, 404); }
+  static conflict(message) { return new AppError(message, 409); }
+  static unprocessable(message, details) { return new AppError(message, 422, details); }
+}
+
+module.exports = AppError;

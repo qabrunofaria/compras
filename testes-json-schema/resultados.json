@@ -1,0 +1,1965 @@
+[
+  {
+    "id": "CT01",
+    "op": "GET /health",
+    "label": "API saudável",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/health",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "UP",
+            "DOWN"
+          ]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "uptimeSeconds": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "up",
+                    "down"
+                  ]
+                },
+                "users": {
+                  "type": "integer"
+                },
+                "products": {
+                  "type": "integer"
+                },
+                "purchases": {
+                  "type": "integer"
+                }
+              }
+            },
+            "memory": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "up",
+                    "down"
+                  ]
+                },
+                "rssMb": {
+                  "type": "number"
+                },
+                "heapUsedMb": {
+                  "type": "number"
+                },
+                "heapTotalMb": {
+                  "type": "number"
+                },
+                "limitMb": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "status": "UP",
+        "timestamp": "2026-12-03T00:41:03.502Z",
+        "uptimeSeconds": 3084,
+        "version": "1.0.0",
+        "checks": {
+          "database": {
+            "status": "up",
+            "users": 3,
+            "products": 8,
+            "purchases": 3
+          },
+          "memory": {
+            "status": "up",
+            "rssMb": 47.16,
+            "heapUsedMb": 10.33,
+            "heapTotalMb": 12.88,
+            "limitMb": 512
+          }
+        }
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT02",
+    "op": "GET /health",
+    "label": "API com problemas (instância auxiliar com HEALTH_MEMORY_LIMIT_MB=1)",
+    "expectedStatus": 503,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3001/health",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "UP",
+            "DOWN"
+          ]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "uptimeSeconds": {
+          "type": "integer"
+        },
+        "version": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "up",
+                    "down"
+                  ]
+                },
+                "users": {
+                  "type": "integer"
+                },
+                "products": {
+                  "type": "integer"
+                },
+                "purchases": {
+                  "type": "integer"
+                }
+              }
+            },
+            "memory": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "up",
+                    "down"
+                  ]
+                },
+                "rssMb": {
+                  "type": "number"
+                },
+                "heapUsedMb": {
+                  "type": "number"
+                },
+                "heapTotalMb": {
+                  "type": "number"
+                },
+                "limitMb": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 503,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "status": "DOWN",
+        "timestamp": "2026-12-03T00:41:03.506Z",
+        "uptimeSeconds": 1,
+        "version": "1.0.0",
+        "checks": {
+          "database": {
+            "status": "up",
+            "users": 3,
+            "products": 8,
+            "purchases": 3
+          },
+          "memory": {
+            "status": "down",
+            "rssMb": 57.71,
+            "heapUsedMb": 9.21,
+            "heapTotalMb": 16.13,
+            "limitMb": 1
+          }
+        }
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT03",
+    "op": "POST /api/auth/register",
+    "label": "Usuário criado",
+    "expectedStatus": 201,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/auth/register",
+      "headers": {},
+      "body": {
+        "name": "Ana Lima",
+        "email": "ana.1796258463501@compras.com",
+        "password": "ana12345"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "customer"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 4,
+        "name": "Ana Lima",
+        "email": "ana.1796258463501@compras.com",
+        "role": "customer",
+        "createdAt": "2026-12-03T00:41:03.573Z"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT04",
+    "op": "POST /api/auth/register",
+    "label": "Dados inválidos (sem password)",
+    "expectedStatus": 400,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/auth/register",
+      "headers": {},
+      "body": {
+        "name": "Ana Lima",
+        "email": "ana2.1796258463501@compras.com"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Dados inválidos",
+        "details": [
+          "password deve ter ao menos 6 caracteres"
+        ],
+        "requestId": "384e14ee-6755-404f-ba37-93e31fdd836e"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT05",
+    "op": "POST /api/auth/register",
+    "label": "E-mail já cadastrado",
+    "expectedStatus": 409,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/auth/register",
+      "headers": {},
+      "body": {
+        "name": "Maria",
+        "email": "maria@compras.com",
+        "password": "maria123"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "E-mail já cadastrado",
+        "requestId": "99a11a07-31f1-4635-888d-3065ada32245"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT06",
+    "op": "POST /api/auth/login",
+    "label": "Login realizado",
+    "expectedStatus": 200,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/auth/login",
+      "headers": {},
+      "body": {
+        "email": "maria@compras.com",
+        "password": "maria123"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "tokenType": {
+          "type": "string"
+        },
+        "expiresIn": {
+          "type": "string"
+        },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "role": {
+              "type": "string",
+              "enum": [
+                "admin",
+                "customer"
+              ]
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibWFyaWFAY29tcHJhcy5jb20iLCJyb2xlIjoiY3VzdG9tZXIiLCJpYXQiOjE3OTYyNTg0NjMsImV4cCI6MTc5NjI2MjA2M30.XiTc0uQU8wpkqJqe6Qw2OAzmqRhQiu-giQxeE4DCAlo",
+        "tokenType": "Bearer",
+        "expiresIn": "1h",
+        "user": {
+          "id": 2,
+          "name": "Maria Silva",
+          "email": "maria@compras.com",
+          "role": "customer",
+          "createdAt": "2026-12-02T23:49:41.244Z"
+        }
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT07",
+    "op": "POST /api/auth/login",
+    "label": "Dados inválidos (sem password)",
+    "expectedStatus": 400,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/auth/login",
+      "headers": {},
+      "body": {
+        "email": "maria@compras.com"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "email e password são obrigatórios",
+        "requestId": "7e012996-01cd-40ce-a9b4-73150b8081b0"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT08",
+    "op": "POST /api/auth/login",
+    "label": "Credenciais incorretas",
+    "expectedStatus": 401,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/auth/login",
+      "headers": {},
+      "body": {
+        "email": "maria@compras.com",
+        "password": "senhaerrada"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "E-mail ou senha inválidos",
+        "requestId": "71297a25-afd0-448b-904b-7bf98f5d2554"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT09",
+    "op": "GET /api/users/me",
+    "label": "Usuário autenticado",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/users/me",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "customer"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 2,
+        "name": "Maria Silva",
+        "email": "maria@compras.com",
+        "role": "customer",
+        "createdAt": "2026-12-02T23:49:41.244Z"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT10",
+    "op": "GET /api/users/me",
+    "label": "Sem token",
+    "expectedStatus": 401,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/users/me",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token não informado",
+        "requestId": "45685cb4-92b1-413e-b7dc-cc600216bd24"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT11",
+    "op": "GET /api/products",
+    "label": "Lista de produtos",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/products",
+      "headers": {}
+    },
+    "schema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "format": "float"
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": [
+        {
+          "id": 1,
+          "name": "Arroz Branco 5kg",
+          "description": "Arroz tipo 1, pacote de 5kg",
+          "price": 27.9,
+          "stock": 50,
+          "createdAt": "2026-12-02T23:49:41.299Z"
+        },
+        {
+          "id": 2,
+          "name": "Feijão Carioca 1kg",
+          "description": "Feijão carioca tipo 1",
+          "price": 8.49,
+          "stock": 80,
+          "createdAt": "2026-12-02T23:49:41.299Z"
+        },
+        {
+          "id": 3,
+          "name": "Café Torrado 500g",
+          "description": "Café torrado e moído",
+          "price": 18.75,
+          "stock": 30,
+          "createdAt": "2026-12-02T23:49:41.299Z"
+        },
+        {
+          "id": 4,
+          "name": "Leite Integral 1L",
+          "description": "Leite UHT integral",
+          "price": 5.39,
+          "stock": 120,
+          "createdAt": "2026-12-02T23:49:41.299Z"
+        },
+        {
+          "id": 5,
+          "name": "Azeite Extra Virgem 500ml",
+          "description": "Azeite de oliva extra virgem",
+          "price": 39.9,
+          "stock": 15,
+          "createdAt": "2026-12-02T23:49:41.299Z"
+        },
+        {
+          "id": 6,
+          "name": "Sabão em Pó 1,6kg",
+          "description": "Sabão em pó para roupas",
+          "price": 22.5,
+          "stock": 25,
+          "createdAt": "2026-12-02T23:49:41.300Z"
+        },
+        {
+          "id": 7,
+          "name": "Papel Higiênico 12un",
+          "description": "Folha dupla, 12 rolos",
+          "price": 24.99,
+          "stock": 40,
+          "createdAt": "2026-12-02T23:49:41.300Z"
+        },
+        {
+          "id": 8,
+          "name": "Chocolate ao Leite 90g",
+          "description": "Barra de chocolate ao leite",
+          "price": 6.99,
+          "stock": 0,
+          "createdAt": "2026-12-02T23:49:41.300Z"
+        }
+      ]
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT12",
+    "op": "POST /api/products",
+    "label": "Produto criado (admin)",
+    "expectedStatus": 201,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/products",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      },
+      "body": {
+        "name": "Macarrão Espaguete 500g",
+        "description": "Massa de sêmola",
+        "price": 4.99,
+        "stock": 100
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number",
+          "format": "float"
+        },
+        "stock": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 9,
+        "name": "Macarrão Espaguete 500g",
+        "description": "Massa de sêmola",
+        "price": 4.99,
+        "stock": 100,
+        "createdAt": "2026-12-03T00:41:03.716Z"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT13",
+    "op": "POST /api/products",
+    "label": "Dados inválidos (sem name/price)",
+    "expectedStatus": 400,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/products",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      },
+      "body": {
+        "description": "Sem nome e sem preço"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Dados inválidos",
+        "details": [
+          "name é obrigatório",
+          "price deve ser um número maior que zero"
+        ],
+        "requestId": "fc492fa9-660d-4e91-ba7e-973141aa21f6"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT14",
+    "op": "POST /api/products",
+    "label": "Token inválido",
+    "expectedStatus": 401,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/products",
+      "headers": {
+        "Authorization": "Bearer token-invali…"
+      },
+      "body": {
+        "name": "X",
+        "price": 1
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token inválido",
+        "requestId": "787b0107-9e5f-4bf6-9e7e-dfaa12742e31"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT15",
+    "op": "POST /api/products",
+    "label": "Perfil customer sem permissão",
+    "expectedStatus": 403,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/products",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      },
+      "body": {
+        "name": "X",
+        "price": 1
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 403,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Acesso negado",
+        "requestId": "5159babb-e756-4e5d-b33d-cc17c8077bf7"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT16",
+    "op": "GET /api/products/{id}",
+    "label": "Produto encontrado",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/products/1",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number",
+          "format": "float"
+        },
+        "stock": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 1,
+        "name": "Arroz Branco 5kg",
+        "description": "Arroz tipo 1, pacote de 5kg",
+        "price": 27.9,
+        "stock": 50,
+        "createdAt": "2026-12-02T23:49:41.299Z"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT17",
+    "op": "GET /api/products/{id}",
+    "label": "ID inválido",
+    "expectedStatus": 400,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/products/abc",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "id deve ser um inteiro positivo",
+        "requestId": "56db1014-dfe3-4b7c-b601-ef4e241731c2"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT18",
+    "op": "GET /api/products/{id}",
+    "label": "Produto inexistente",
+    "expectedStatus": 404,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/products/9999",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Produto não encontrado",
+        "requestId": "dc795de4-cab1-4633-a1a4-a0c015d8bfe7"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT19",
+    "op": "POST /api/purchases",
+    "label": "Compra realizada",
+    "expectedStatus": 201,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/purchases",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 1,
+            "quantity": 2
+          },
+          {
+            "productId": 4,
+            "quantity": 6
+          }
+        ],
+        "paymentMethod": "pix"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "userId": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {
+                "type": "integer"
+              },
+              "productName": {
+                "type": "string"
+              },
+              "unitPrice": {
+                "type": "number"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "subtotal": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "paymentMethod": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "total": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 4,
+        "userId": 2,
+        "items": [
+          {
+            "productId": 1,
+            "productName": "Arroz Branco 5kg",
+            "unitPrice": 27.9,
+            "quantity": 2,
+            "subtotal": 55.8
+          },
+          {
+            "productId": 4,
+            "productName": "Leite Integral 1L",
+            "unitPrice": 5.39,
+            "quantity": 6,
+            "subtotal": 32.34
+          }
+        ],
+        "paymentMethod": "pix",
+        "status": "concluida",
+        "total": 88.14,
+        "createdAt": "2026-12-03T00:41:03.731Z"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT20",
+    "op": "POST /api/purchases",
+    "label": "Dados inválidos (items vazio)",
+    "expectedStatus": 400,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/purchases",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      },
+      "body": {
+        "items": [],
+        "paymentMethod": "pix"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Dados inválidos",
+        "details": [
+          "items deve ser uma lista com ao menos um produto"
+        ],
+        "requestId": "f63b21a0-7971-40ce-b9da-a6a5dafd087c"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT21",
+    "op": "POST /api/purchases",
+    "label": "Sem token",
+    "expectedStatus": 401,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/purchases",
+      "headers": {},
+      "body": {
+        "items": [
+          {
+            "productId": 1,
+            "quantity": 1
+          }
+        ],
+        "paymentMethod": "pix"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token não informado",
+        "requestId": "fdd2f674-50a0-44b8-b7aa-b068f965d0d7"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT22",
+    "op": "POST /api/purchases",
+    "label": "Produto inexistente",
+    "expectedStatus": 404,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/purchases",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 9999,
+            "quantity": 1
+          }
+        ],
+        "paymentMethod": "pix"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Produto 9999 não encontrado",
+        "requestId": "7d84dded-e5ad-4f77-838d-80e182d0628e"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT23",
+    "op": "POST /api/purchases",
+    "label": "Estoque insuficiente (produto 8)",
+    "expectedStatus": 422,
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/api/purchases",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 8,
+            "quantity": 1
+          }
+        ],
+        "paymentMethod": "pix"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Estoque insuficiente para o produto \"Chocolate ao Leite 90g\"",
+        "details": {
+          "productId": 8,
+          "requested": 1,
+          "available": 0
+        },
+        "requestId": "0e97c441-46c0-4eed-8ebf-59976fda84cf"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT24",
+    "op": "GET /api/purchases",
+    "label": "Compras do usuário",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/purchases",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      }
+    },
+    "schema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "userId": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "integer"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "subtotal": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "paymentMethod": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": [
+        {
+          "id": 1,
+          "userId": 2,
+          "items": [
+            {
+              "productId": 1,
+              "productName": "Arroz Branco 5kg",
+              "unitPrice": 27.9,
+              "quantity": 1,
+              "subtotal": 27.9
+            },
+            {
+              "productId": 2,
+              "productName": "Feijão Carioca 1kg",
+              "unitPrice": 8.49,
+              "quantity": 2,
+              "subtotal": 16.98
+            },
+            {
+              "productId": 4,
+              "productName": "Leite Integral 1L",
+              "unitPrice": 5.39,
+              "quantity": 6,
+              "subtotal": 32.34
+            }
+          ],
+          "paymentMethod": "pix",
+          "status": "concluida",
+          "total": 77.22,
+          "createdAt": "2026-11-20T14:32:00.000Z"
+        },
+        {
+          "id": 2,
+          "userId": 2,
+          "items": [
+            {
+              "productId": 3,
+              "productName": "Café Torrado 500g",
+              "unitPrice": 18.75,
+              "quantity": 2,
+              "subtotal": 37.5
+            },
+            {
+              "productId": 5,
+              "productName": "Azeite Extra Virgem 500ml",
+              "unitPrice": 39.9,
+              "quantity": 1,
+              "subtotal": 39.9
+            }
+          ],
+          "paymentMethod": "cartao_credito",
+          "status": "concluida",
+          "total": 77.4,
+          "createdAt": "2026-11-27T10:05:00.000Z"
+        },
+        {
+          "id": 4,
+          "userId": 2,
+          "items": [
+            {
+              "productId": 1,
+              "productName": "Arroz Branco 5kg",
+              "unitPrice": 27.9,
+              "quantity": 2,
+              "subtotal": 55.8
+            },
+            {
+              "productId": 4,
+              "productName": "Leite Integral 1L",
+              "unitPrice": 5.39,
+              "quantity": 6,
+              "subtotal": 32.34
+            }
+          ],
+          "paymentMethod": "pix",
+          "status": "concluida",
+          "total": 88.14,
+          "createdAt": "2026-12-03T00:41:03.731Z"
+        }
+      ]
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT25",
+    "op": "GET /api/purchases",
+    "label": "Token inválido",
+    "expectedStatus": 401,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/purchases",
+      "headers": {
+        "Authorization": "Bearer token-invali…"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token inválido",
+        "requestId": "19ca7f9d-6891-4765-9f8d-daafe170efa8"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT26",
+    "op": "GET /api/purchases/{id}",
+    "label": "Compra encontrada",
+    "expectedStatus": 200,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/purchases/1",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "userId": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {
+                "type": "integer"
+              },
+              "productName": {
+                "type": "string"
+              },
+              "unitPrice": {
+                "type": "number"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "subtotal": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "paymentMethod": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "total": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 1,
+        "userId": 2,
+        "items": [
+          {
+            "productId": 1,
+            "productName": "Arroz Branco 5kg",
+            "unitPrice": 27.9,
+            "quantity": 1,
+            "subtotal": 27.9
+          },
+          {
+            "productId": 2,
+            "productName": "Feijão Carioca 1kg",
+            "unitPrice": 8.49,
+            "quantity": 2,
+            "subtotal": 16.98
+          },
+          {
+            "productId": 4,
+            "productName": "Leite Integral 1L",
+            "unitPrice": 5.39,
+            "quantity": 6,
+            "subtotal": 32.34
+          }
+        ],
+        "paymentMethod": "pix",
+        "status": "concluida",
+        "total": 77.22,
+        "createdAt": "2026-11-20T14:32:00.000Z"
+      }
+    },
+    "errors": [],
+    "notes": [],
+    "pass": true
+  },
+  {
+    "id": "CT27",
+    "op": "GET /api/purchases/{id}",
+    "label": "ID inválido",
+    "expectedStatus": 400,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/purchases/abc",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "id deve ser um inteiro positivo",
+        "requestId": "e3a86d92-b69b-4695-a2e7-3e7952b1aeba"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT28",
+    "op": "GET /api/purchases/{id}",
+    "label": "Sem token",
+    "expectedStatus": 401,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/purchases/1",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token não informado",
+        "requestId": "5d960280-d415-47c8-98e5-cb674494df73"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  },
+  {
+    "id": "CT29",
+    "op": "GET /api/purchases/{id}",
+    "label": "Compra de outro usuário",
+    "expectedStatus": 404,
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/api/purchases/3",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJI…"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Use para localizar o evento nos logs"
+        }
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Compra não encontrada",
+        "requestId": "0cc4674f-ff3f-493b-807d-5694b56e55aa"
+      }
+    },
+    "errors": [],
+    "notes": [
+      "$.details: propriedade declarada no schema mas ausente na resposta"
+    ],
+    "pass": true
+  }
+]

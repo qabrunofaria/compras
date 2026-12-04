@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversa com Claude — API de Compras</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1f2328;line-height:1.55}
+main{max-width:920px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:24px;margin:0 0 4px}.sub{color:#59636e;font-size:14px;margin-bottom:28px}
+.msg{background:#fff;border:1px solid #d8dee4;border-radius:10px;padding:14px 18px;margin:14px 0}
+.msg.user{background:#eef4ff;border-color:#c8d8f5}
+.who{font-size:12px;font-weight:600;color:#59636e;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.txt p{margin:.5em 0}.txt h2,.txt h3,.txt h4{margin:1em 0 .4em;font-size:17px}
+.txt ul,.txt ol{margin:.4em 0;padding-left:22px}
+table{border-collapse:collapse;margin:.6em 0;font-size:14px}th,td{border:1px solid #d0d7de;padding:5px 9px;text-align:left;vertical-align:top}th{background:#f3f5f7}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:#eff1f3;padding:1px 4px;border-radius:4px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;max-height:420px;white-space:pre-wrap;word-break:break-word}
+pre code{background:none;padding:0}
+.cmd{font-size:13px;color:#59636e;margin:18px 0 6px}
+details.tools{margin:6px 0 6px 18px;font-size:13px;color:#59636e}
+details.tools>summary{cursor:pointer}
+details.tool{margin:6px 0 6px 16px;background:#fff;border:1px solid #e1e4e8;border-radius:6px;padding:6px 10px}
+details.tool summary{cursor:pointer;color:#1f2328}.lbl{font-weight:600;margin:6px 0 2px}.err{color:#cf222e}
+</style></head><body><main>
+<h1>Conversa com Claude — API de Compras</h1>
+<div class="sub">Projeto <code>C:\projetos\compras</code> · 03/12/2026, 21:18 a 03/12/2026, 23:40 · Ações com ferramentas ficam recolhidas; clique para abrir.</div>
+<div class="cmd">⌘ <code>/clear</code></div><div class="msg user"><div class="who">Você · 03/12/2026, 21:19</div><div class="txt"><p>Objetivo:<br>Testar a API de Compras com o objetivo de avaliar se as respostas obtidas de requisições as suas operações estão em conformidade com o JSON Schema proposto no Swagger.</p><p>Contexto:</p><ul><li>O Swagger está disponível em src/docs/swagger.json</li><li>Entenda que "operação" é a mistura de verbo + endpoint</li><li>A API já está de pé e acessível a partir do endereço http://localhost:3000</li><li>Por JSON Schema entenda o modelo JSON da resposta que será devolvida após uma requisição a API</li><li>Lembre-se que há respostas diferentes com base nos status code disponíveis, logo se uma operação tem 3 variações, serão três verificações de JSON Schema para essa operação.</li><li>Já existem produtos e usuários registrados na base, eles estão listados no arquivo README contido na pasta do projeto</li></ul><p>Regras:</p><ul><li>Execute apenas os testes para verificação do JSON schema conforme explicado no Contexto.</li><li>Não aplique técnicas de teste adicionais.</li><li>Registre todos os testes que serão executados e gere um relatório em HTML ao final contendo: 1) A requisição enviada, 2) o JSON Schema esperado, 3) o JSON que veio no corpo da resposta e 4) Possíveis erros identificados.</li></ul></div></div><details class="tools"><summary>🔧 2 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; ls -la &amp;&amp; cat README* | head -100 &amp;&amp; wc -c src/docs/swagger.json &amp;&amp; which node python <span class="err">(erro)</span></summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; ls -la &amp;&amp; cat README* | head -100 &amp;&amp; wc -c src/docs/swagger.json &amp;&amp; which node python"
+}</pre>
+<div class="lbl">Resultado</div><pre>Exit code 1
+total 90
+drwxr-xr-x 1 Faria 197121     0 Dec  2 21:41 .
+drwxr-xr-x 1 Faria 197121     0 Dec  1 20:25 ..
+-rw-r--r-- 1 Faria 197121    20 Dec  1 22:08 .gitignore
+-rw-r--r-- 1 Faria 197121 10989 Dec  1 22:17 README.md
+drwxr-xr-x 1 Faria 197121     0 Dec  1 22:16 docs
+drwxr-xr-x 1 Faria 197121     0 Dec  1 22:19 logs
+drwxr-xr-x 1 Faria 197121     0 Dec  1 22:05 node_modules
+-rw-r--r-- 1 Faria 197121 37190 Dec  1 22:19 package-lock.json
+-rw-r--r-- 1 Faria 197121   521 Dec  1 22:05 package.json
+drwxr-xr-x 1 Faria 197121     0 Dec  1 22:16 src
+drwxr-xr-x 1 Faria 197121     0 Dec  2 21:41 testes-json-schema
+# API de Compras
+
+## Descrição
+
+API REST em JavaScript (Node.js + Express) para controlar compras. Uma compra é uma lista de produtos, com suas quantidades, que o usuário paga para levar para casa.
+
+A API oferece:
+
+- **Cadastro e login de usuários**, com autenticação por **token JWT**
+- **Catálogo de produtos** (listagem, detalhe e cadastro, este último só para administradores)
+- **Realização de compras**, com validação de estoque, baixa de estoque e cálculo do total
+- **Consulta das compras** do usuário autenticado
+- **Banco de dados em memória**: não é preciso instalar nada. Os dados voltam ao estado inicial sempre que a aplicação reinicia.
+- **Documentação Swagger** acessível pelo navegador
+- **Logs por camada**, no console e em arquivo, com um `requestId` para rastrear cada requisição
+
+### Arquitetura em camadas
+
+```
+src/
+├── server.js            # Server: carrega os dados de teste e sobe o HTTP
+├── app.js               # Configura o Express, o Swagger, os middlewares e monta os controllers
+├── config/              # Configurações (porta, JWT, logs)
+├── controllers/         # Controllers: registram as próprias rotas/verbos e devolvem a resposta HTTP
+├── middlewares/         # Middlewares: autenticação JWT, log de requisição, tratamento de erros
+├── services/            # Services: regras de negócio e validações
+├── models/              # Models: User, Product, Purchase (e PurchaseItem)
+├── repositories/        # Repositories: acesso ao banco em memória
+├── database/            # Banco em memória (memoryDb.js) e dados de teste (seed.js)
+└── utils/               # Logger, AppError, contexto da requisição
+docs/
+└── swagger.json         # Especificação OpenAPI 3
+logs/
+└── app.log              # Gerado em tempo de execução
+```
+
+Fluxo de uma requisição: `Server → Middlewares → Controller → Service → Repository → banco em memória`.
+
+As rotas e os verbos HTTP ficam registrados diretamente em cada controller, que exporta um `express.Router`. Exemplo (`src/controllers/productController.js`):
+
+```js
+router.get('/products', (req, res) =&gt; { ... });
+router.post('/products', authenticate, authorize('admin'), (req, res) =&gt; { ... });
+```
+
+O `app.js` apenas monta os controllers: `app.use('/api', authController, userController, productController, purchaseController)`.
+
+## Como instalar
+
+Pré-requisito: **Node.js 18 ou superior**.
+
+```bash
+npm install
+npm start          # ou: npm run dev  (reinicia ao salvar arquivos)
+```
+
+A API sobe em `http://localhost:3000`.
+
+### Variáveis de ambiente (opcionais)
+
+| Variável         | Padrão               | Descrição                                   |
+|------------------|----------------------|---------------------------------------------|
+| `PORT`           | `3000`               | Porta HTTP                                  |
+| `JWT_SECRET`     | `compras-secret-dev` | Chave de assinatura do JWT (troque em produção) |
+| `JWT_EXPIRES_IN` | `1h`                 | Validade do token                           |
+| `LOG_LEVEL`      | `debug`              | `error`, `warn`, `info` ou `debug`          |
+| `LOG_DIR`        | `./logs`             | Pasta do arquivo de log                     |
+| `HEALTH_MEMORY_LIMIT_MB` | `512`      | Uso de memória (RSS) acima do qual o `/health` reporta `DOWN` |
+
+## Endpoints
+
+Prefixo base: `/api`. Para as rotas marcadas com 🔒, envie o header `Authorization: Bearer &lt;token&gt;`.
+
+| Método | Rota                  | Auth           | Descrição                                   |
+|--------|-----------------------|----------------|---------------------------------------------|
+| POST   | `/api/auth/register`  | –              | Cadastra um usuário (perfil `customer`)     |
+| POST   | `/api/auth/login`     | –              | Faz login e retorna o token JWT             |
+| GET    | `/api/users/me`       | 🔒             | Dados do usuário logado                     |
+| GET    | `/api/products`       | –              | Lista produtos (filtro opcional `?name=`)   |
+| GET    | `/api/products/:id`   | –              | Detalha um produto                          |
+| POST   | `/api/products`       | 🔒 admin       | Cadastra um produto                         |
+| POST   | `/api/purchases`      | 🔒             | Realiza uma compra                          |
+| GET    | `/api/purchases`      | 🔒             | Lista as compras do usuário logado          |
+| GET    | `/api/purchases/:id`  | 🔒             | Detalha uma compra do usuário logado        |
+| GET    | `/health`             | –              | Verifica se a API está de pé e saudável     |
+| GET    | `/api-docs`           | –              | Swagger UI                                  |
+| GET    | `/api-docs.json`      | –              | Especificação OpenAPI em JSON               |
+
+### Health check
+
+`GET /health` retorna **200** quando todas as verificações estão `up` e **503** quando alguma falha. Isso permite usar o endpoint em load balancers, Docker ou Kubernetes.
+
+```json
+{
+  "status": "UP",
+  "timestamp": "2026-12-01T20:00:00.000Z",
+  "uptimeSeconds": 120,
+  "version": "1.0.0",
+  "checks": {
+    "database": { "status": "up", "users": 3, "products": 8, "purchases": 3 },
+wc: src/docs/swagger.json: No such file or directory</pre></details><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; sed -n 100,400p README.md; ls docs src testes-json-schema; cat package.json; ls node_modules | head -80; which nod
+… (8 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; sed -n 100,400p README.md; ls docs src testes-json-schema; cat package.json; ls node_modules | head -80; which node python"
+}</pre>
+<div class="lbl">Resultado</div><pre>    "database": { "status": "up", "users": 3, "products": 8, "purchases": 3 },
+    "memory":   { "status": "up", "rssMb": 52.3, "heapUsedMb": 9.1, "heapTotalMb": 12.4, "limitMb": 512 }
+  }
+}
+```
+
+- **database**: confirma que as coleções do banco em memória estão acessíveis e informa quantos registros cada uma tem.
+- **memory**: compara o uso de memória do processo com `HEALTH_MEMORY_LIMIT_MB`.
+
+### Exemplo: login e compra
+
+```bash
+# 1. Login
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"maria@compras.com","password":"maria123"}'
+
+# 2. Compra (use o token retornado no passo 1)
+curl -X POST http://localhost:3000/api/purchases \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer &lt;token&gt;" \
+  -d '{"items":[{"productId":1,"quantity":2},{"productId":4,"quantity":6}],"paymentMethod":"pix"}'
+```
+
+### Regras da compra
+
+- `items` precisa ter ao menos um item. `productId` e `quantity` devem ser inteiros positivos.
+- `paymentMethod` aceita `pix`, `cartao_credito`, `cartao_debito` ou `boleto`.
+- Itens repetidos com o mesmo `productId` têm as quantidades somadas.
+- Todos os itens são validados antes de qualquer alteração. Se um produto não existe (404) ou não tem estoque suficiente (422), nada é gravado.
+- Em caso de sucesso, o estoque é baixado e a compra é registrada com o preço unitário do momento, o subtotal por item e o total.
+- Um usuário só vê as próprias compras. A compra de outro usuário retorna 404.
+
+### Formato de erro
+
+```json
+{ "error": "Dados inválidos", "details": ["..."], "requestId": "5f0a515c-..." }
+```
+
+| Status | Quando                                              |
+|--------|-----------------------------------------------------|
+| 400    | Dados inválidos ou JSON malformado                  |
+| 401    | Token ausente, inválido ou expirado; login incorreto |
+| 403    | Perfil sem permissão (ex.: cliente criando produto) |
+| 404    | Rota, produto ou compra não encontrados             |
+| 409    | E-mail já cadastrado                                |
+| 422    | Estoque insuficiente                                |
+| 500    | Erro inesperado (detalhes apenas no log)            |
+
+## Dados de teste
+
+Carregados automaticamente a cada inicialização (`src/database/seed.js`).
+
+### Usuários
+
+| ID | Nome          | E-mail              | Senha      | Perfil     |
+|----|---------------|---------------------|------------|------------|
+| 1  | Administrador | admin@compras.com   | admin123   | `admin`    |
+| 2  | Maria Silva   | maria@compras.com   | maria123   | `customer` |
+| 3  | João Souza    | joao@compras.com    | joao123    | `customer` |
+
+### Produtos
+
+| ID | Produto                    | Preço (R$) | Estoque |
+|----|----------------------------|-----------:|--------:|
+| 1  | Arroz Branco 5kg           | 27,90      | 50      |
+| 2  | Feijão Carioca 1kg         | 8,49       | 80      |
+| 3  | Café Torrado 500g          | 18,75      | 30      |
+| 4  | Leite Integral 1L          | 5,39       | 120     |
+| 5  | Azeite Extra Virgem 500ml  | 39,90      | 15      |
+| 6  | Sabão em Pó 1,6kg          | 22,50      | 25      |
+| 7  | Papel Higiênico 12un       | 24,99      | 40      |
+| 8  | Chocolate ao Leite 90g     | 6,99       | **0** (para testar estoque insuficiente) |
+
+### Compras
+
+| ID | Usuário | Itens                                   | Pagamento        | Total (R$) |
+|----|---------|-----------------------------------------|------------------|-----------:|
+| 1  | Maria   | 1× Arroz, 2× Feijão, 6× Leite           | `pix`            | 77,22      |
+| 2  | Maria   | 2× Café, 1× Azeite                      | `cartao_credito` | 77,40      |
+| 3  | João    | 1× Sabão em Pó, 2× Papel Higiênico      | `boleto`         | 72,48      |
+
+&gt; As compras de teste representam um histórico e não alteram o estoque inicial mostrado acima.
+
+## Logs
+
+Cada camada tem seu próprio logger (`Server`, `Database`, `Middleware:Request`, `Middleware:Auth`, `Middleware:Error`, `Controller:*`, `Service:*`, `Repository:*`).
+
+- **Console**: formato legível e colorido.
+- **Arquivo** `logs/app.log`: uma linha JSON por evento, com `timestamp`, `level`, `layer`, `requestId`, `userId`, `message` e `meta`.
+
+Toda resposta traz o header `X-Request-Id`, e as respostas de erro trazem também `requestId` no corpo. Para ver tudo o que aconteceu numa requisição, em todas as camadas:
+
+```bash
+grep "5f0a515c-b2f2-494f-879e-1b99482ca8cf" logs/app.log
+```
+
+Para ver apenas os erros:
+
+```bash
+grep '"level":"error"' logs/app.log
+```
+
+Você também pode enviar seu próprio `X-Request-Id` na requisição; ele será reaproveitado nos logs.
+
+## URLs importantes
+
+| Recurso           | URL                                    |
+|-------------------|----------------------------------------|
+| API (base)        | http://localhost:3000/api              |
+| Swagger UI        | http://localhost:3000/api-docs         |
+| OpenAPI (JSON)    | http://localhost:3000/api-docs.json    |
+| Health check      | http://localhost:3000/health           |
+
+## Notas finais
+
+- **Dados voláteis**: o banco é em memória, então cadastros, compras e alterações de estoque são perdidos ao reiniciar.
+- **Segurança**: as senhas são armazenadas com hash bcrypt. O `JWT_SECRET` padrão serve apenas para desenvolvimento.
+- **Testes automatizados**: não foram incluídos de propósito. `src/app.js` exporta o app Express sem chamar `listen`, o que facilita usar ferramentas como Supertest. `src/database/memoryDb.js` expõe `reset()` para limpar o estado entre testes.
+- **Swagger**: no Swagger UI, faça login, clique em **Authorize** e cole apenas o token, sem o prefixo `Bearer`.
+docs:
+swagger.json
+
+src:
+app.js
+config
+controllers
+database
+middlewares
+models
+repositories
+server.js
+services
+utils
+
+testes-json-schema:
+relatorio.md
+resultados.json
+schema-tests.mjs
+{
+  "name": "api-compras",
+  "version": "1.0.0",
+  "description": "API REST para controle de compras com autenticação JWT",
+  "main": "src/server.js",
+  "scripts": {
+
+… (1390 caracteres omitidos)</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 21:19</div><div class="txt"><p>Note: the swagger is at <code>docs/swagger.json</code> (not <code>src/docs/</code>). There's also a previous <code>testes-json-schema/</code> folder — let me check it and the spec.</p></div></div><details class="tools"><summary>🔧 3 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; head -40 testes-json-schema/relatorio.md; wc -l testes-json-schema/*; cat docs/swagger.json; curl -s localhost:300
+… (8 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; head -40 testes-json-schema/relatorio.md; wc -l testes-json-schema/*; cat docs/swagger.json; curl -s localhost:3000/health"
+}</pre>
+<div class="lbl">Resultado</div><pre># Relatório de testes de conformidade com o JSON Schema: API de Compras
+
+- **Data de execução:** 2026-12-02
+- **Especificação:** `docs/swagger.json` (OpenAPI 3.0.3). O caminho informado, `src/docs/swagger.json`, não existe.
+- **Alvo:** http://localhost:3000
+- **Escopo:** apenas a verificação do corpo de cada resposta contra o JSON Schema declarado para a combinação operação + status code. Nenhuma outra técnica de teste foi aplicada.
+- **Critério de validação:** `$ref`, `type` (integer × number), `enum`, `format` (date-time, email, uuid), `oneOf`, `properties`, `items`, `required` e `minimum`, além da checagem de que o status recebido é o esperado e de que o corpo é `application/json`. Campos retornados mas não declarados, e campos declarados mas ausentes, aparecem como *observações*: o schema não usa `additionalProperties: false` nem `required`, então eles não violam o contrato.
+
+## Resumo
+
+| Resultado | Quantidade |
+|---|---|
+| Verificações executadas | 29 |
+| Em conformidade | 29 |
+| Fora de conformidade | 0 |
+
+| ID | Operação | Status esperado | Status recebido | Cenário | Resultado |
+|---|---|---|---|---|---|
+| CT01 | `GET /health` | 200 | 200 | API saudável | ✅ Conforme |
+| CT02 | `GET /health` | 503 | 503 | API com problemas (instância auxiliar com HEALTH_MEMORY_LIMIT_MB=1) | ✅ Conforme |
+| CT03 | `POST /api/auth/register` | 201 | 201 | Usuário criado | ✅ Conforme |
+| CT04 | `POST /api/auth/register` | 400 | 400 | Dados inválidos (sem password) | ✅ Conforme |
+| CT05 | `POST /api/auth/register` | 409 | 409 | E-mail já cadastrado | ✅ Conforme |
+| CT06 | `POST /api/auth/login` | 200 | 200 | Login realizado | ✅ Conforme |
+| CT07 | `POST /api/auth/login` | 400 | 400 | Dados inválidos (sem password) | ✅ Conforme |
+| CT08 | `POST /api/auth/login` | 401 | 401 | Credenciais incorretas | ✅ Conforme |
+| CT09 | `GET /api/users/me` | 200 | 200 | Usuário autenticado | ✅ Conforme |
+| CT10 | `GET /api/users/me` | 401 | 401 | Sem token | ✅ Conforme |
+| CT11 | `GET /api/products` | 200 | 200 | Lista de produtos | ✅ Conforme |
+| CT12 | `POST /api/products` | 201 | 201 | Produto criado (admin) | ✅ Conforme |
+| CT13 | `POST /api/products` | 400 | 400 | Dados inválidos (sem name/price) | ✅ Conforme |
+| CT14 | `POST /api/products` | 401 | 401 | Token inválido | ✅ Conforme |
+| CT15 | `POST /api/products` | 403 | 403 | Perfil customer sem permissão | ✅ Conforme |
+| CT16 | `GET /api/products/{id}` | 200 | 200 | Produto encontrado | ✅ Conforme |
+| CT17 | `GET /api/products/{id}` | 400 | 400 | ID inválido | ✅ Conforme |
+| CT18 | `GET /api/products/{id}` | 404 | 404 | Produto inexistente | ✅ Conforme |
+| CT19 | `POST /api/purchases` | 201 | 201 | Compra realizada | ✅ Conforme |
+| CT20 | `POST /api/purchases` | 400 | 400 | Dados inválidos (items vazio) | ✅ Conforme |
+| CT21 | `POST /api/purchases` | 401 | 401 | Sem token | ✅ Conforme |
+| CT22 | `POST /api/purchases` | 404 | 404 | Produto inexistente | ✅ Conforme |
+  2223 testes-json-schema/relatorio.md
+  1964 testes-json-schema/resultados.json
+   157 testes-json-schema/schema-tests.mjs
+  4344 total
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API de Compras",
+    "version": "1.0.0",
+    "description": "API REST para controle de compras: cadastro e login de usuários (JWT), catálogo de produtos e realização de compras.\n\n**Como autenticar:** faça login em `POST /api/auth/login`, copie o `token` e clique em **Authorize** informando apenas o token."
+  },
+  "servers": [{ "url": "http://localhost:3000/api", "description": "Local" }],
+  "tags": [
+    { "name": "Health", "description": "Saúde da API" },
+    { "name": "Autenticação", "description": "Cadastro e login de usuários" },
+    { "name": "Usuários", "description": "Dados do usuário autenticado" },
+    { "name": "Produtos", "description": "Catálogo de produtos" },
+    { "name": "Compras", "description": "Realização e consulta de compras" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["UP", "DOWN"], "example": "UP" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "uptimeSeconds": { "type": "integer", "example": 120 },
+          "version": { "type": "string", "example": "1.0.0" },
+          "checks": {
+            "type": "object",
+            "properties": {
+              "database": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["up", "down"], "example": "up" },
+                  "users": { "type": "integer", "example": 3 },
+                  "products": { "type": "integer", "example": 8 },
+                  "purchases": { "type": "integer", "example": 3 }
+                }
+              },
+              "memory": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["up", "down"], "example": "up" },
+                  "rssMb": { "type": "number", "example": 52.3 },
+                  "heapUsedMb": { "type": "number", "example": 9.1 },
+                  "heapTotalMb": { "type": "number", "example": 12.4 },
+                  "limitMb": { "type": "integer", "example": 512 }
+                }
+              }
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 2 },
+          "name": { "type": "string", "example": "Maria Silva" },
+          "email": { "type": "string", "format": "email", "example": "maria@compras.com" },
+          "role": { "type": "string", "enum": ["admin", "customer"], "example": "customer" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["name", "email", "password"],
+        "p
+… (11569 caracteres omitidos)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\testes-json-schema\schema-tests-html.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Verificação de conformidade das respostas da API de Compras com o JSON Schema do Swagger.
+// Uso: node testes-json-schema/schema-tests-html.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const spec = JSON.parse(readFileSync(path.join(root, 'docs', 'swagger.json'), 'utf8'));
+const BASE = 'http://localhost:3000';
+
+// ---------- resolução de $ref ----------
+const getRef = (ref) =&gt; ref.replace(/^#\//, '').split('/').reduce((o, k) =&gt; o[k], spec);
+function deref(node) {
+  if (Array.isArray(node)) return node.map(deref);
+  if (node &amp;&amp; typeof node === 'object') {
+    if (node.$ref) return deref(getRef(node.$ref));
+    return Object.fromEntries(Object.entries(node).map(([k, v]) =&gt; [k, deref(v)]));
+  }
+  return node;
+}
+function expectedSchema(specPath, method, status) {
+  let resp = spec.paths[specPath][method].responses[String(status)];
+  if (!resp) return null;
+  if (resp.$ref) resp = getRef(resp.$ref);
+  return deref(resp.content['application/json'].schema);
+}
+
+// ---------- validador JSON Schema (subconjunto OpenAPI 3.0 usado no swagger) ----------
+const FORMATS = {
+  'date-time': (v) =&gt; /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(v) &amp;&amp; !isNaN(Date.parse(v)),
+  email: (v) =&gt; /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+  uuid: (v) =&gt; /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v),
+  float: () =&gt; true,
+};
+const typeOf = (v) =&gt; (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
+function typeMatches(t, v) {
+  const a = typeOf(v);
+  return t === a || (t === 'number' &amp;&amp; a === 'integer');
+}
+function validate(schema, value, p = '$', errors = [], notes = []) {
+  if (schema.oneOf) {
+    const matches = schema.oneOf.filter((s) =&gt; validate(s, value, p, [], []).errors.length === 0).length;
+    if (matches !== 1) errors.push(`${p}: deveria satisfazer exatamente 1 opção de oneOf, satisfez ${matches} (valor do tipo ${typeOf(value)})`);
+    return { errors, notes };
+  }
+  if (schema.type &amp;&amp; !typeMatches(schema.type, value)) {
+    if (value === null &amp;&amp; schema.nullable) return { errors, notes };
+    errors.push(`${p}: tipo esperado "${schema.type}", recebido "${typeOf(value)}" (${JSON.stringify(value)})`);
+    return { errors, notes };
+  }
+  if (schema.enum &amp;&amp; !schema.enum.includes(value)) errors.push(`${p}: valor ${JSON.stringify(value)} fora do enum ${JSON.stringify(schema.enum)}`);
+  if (schema.format &amp;&amp; typeof value === 'string' &amp;&amp; FORMATS[schema.format] &amp;&amp; !FORMATS[schema.format](value))
+    errors.push(`${p}: valor ${JSON.stringify(value)} não atende ao format "${schema.format}"`);
+  if (typeof value === 'number' &amp;&amp; schema.minimum !== undefined &amp;&amp; value &lt; schema.minimum)
+    errors.push(`${p}: valor ${value} menor que minimum ${schema.minimum}`);
+  if (schema.type === 'object' &amp;&amp; value &amp;&amp; typeof value === 'object') {
+    for (const r of schema.required || []) if (!(r in value)) errors.push(`${p}: propriedade obrigatória "${r}" ausente`);
+    const props = schema.properties || {};
+    for (const [k, s] of Object.entries(props)) {
+      if (k in value) validate(s, value[k], `${p}.${k}`, errors, notes);
+      else if (!(schema.required || []).includes(k)) notes.push(`${p}: propriedade "${k}" declarada no schema não veio na resposta`);
+    }
+    if (schema.properties) {
+      for (const k of Object.keys(value)) {
+        if (!(k in props)) {
+          if (schema.additionalProperties === false) errors.push(`${p}: propriedade "${k}" não permitida`);
+          else notes.push(`${p}: propriedade "${k}" retornada mas não declarada no schema`);
+        }
+      }
+    }
+  }
+  if (schema.type === 'array' &amp;&amp; Array.isArray(value)) {
+    if (schema.minItems !== undefined &amp;&amp; value.length &lt; schema.minItems) errors.push(`${p}: array com ${value.length} itens, minItems ${schema.minItems}`);
+    if (schema.items) value.forEach((it, i) =&gt; validate(schema.items, it, `${p}[${i}]`, errors, notes));
+  }
+  return { errors, notes };
+}
+
+// ---------- cliente HTTP ----------
+async function send({ method, url, headers = {}, body, base = BASE }) {
+  const h = { ...headers };
+  if (body !== undefined) h['Content-Type'] = 'application/json';
+  const res = await fetch(base + url, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await res.text();
+  let json; let parseError = null;
+  try { json = JSON.parse(text); } catch (e) { parseError = e.message; }
+  return { status: res.status, contentType: res.headers.get('content-type'), text, json, parseError };
+}
+const login = async (email, password) =&gt; (await send({ method: 'POST', url: '/api/auth/login', body: { email, password } })).json.token;
+
+// ---------- casos de teste ----------
+const results = [];
+let n = 0;
+async function check({ op, specPath, method, status, scenario, req, base }) {
+  const id = `CT${String(++n).padStart(2, '0')}`;
+  const schema = expectedSchema(specPath, method.toLowerCase(), status);
+  const res = await send({ ...req, method, base });
+  const errors = [];
+  let notes = [];
+  if (res.status !== status) errors.push(`Status recebido ${res.status} difere do esperado ${status}; o corpo foi validado contra o schema de ${status}`);
+  if (!res.contentType || !res.contentType.includes('application/json')) errors.push(`Content-Type "${res.contentType}" não é application/json`);
+  if (res.parseError) errors.push(`Corpo não é JSON válido: ${res.parseError}`);
+  else {
+    const v = validate(schema, res.json);
+    errors.push(...v.errors);
+    notes = v.notes;
+  }
+  const shownHeaders = { ...(req.headers || {}) };
+  if (shownHeaders.Authorization) shownHeaders.Authorization = shownHeaders.Authorization.replace(/(Bearer\s+)(.{12}).+/, '$1$2…');
+  if (req.body !== undefined) shownHeaders['Content-Type'] = 'applic
+… (12793 caracteres omitidos)</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\testes-json-schema\schema-tests-html.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; node testes-json-schema/schema-tests-html.mjs</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; node testes-json-schema/schema-tests-html.mjs",
+  "timeout": 60000
+}</pre>
+<div class="lbl">Resultado</div><pre>CT01 GET /health [200] -&gt; 200 OK
+CT02 GET /health [503] -&gt; 503 OK
+CT03 POST /api/auth/register [201] -&gt; 201 OK
+CT04 POST /api/auth/register [400] -&gt; 400 OK
+CT05 POST /api/auth/register [409] -&gt; 409 OK
+CT06 POST /api/auth/login [200] -&gt; 200 OK
+CT07 POST /api/auth/login [400] -&gt; 400 OK
+CT08 POST /api/auth/login [401] -&gt; 401 OK
+CT09 GET /api/users/me [200] -&gt; 200 OK
+CT10 GET /api/users/me [401] -&gt; 401 OK
+CT11 GET /api/products [200] -&gt; 200 OK
+CT12 POST /api/products [201] -&gt; 201 OK
+CT13 POST /api/products [400] -&gt; 400 OK
+CT14 POST /api/products [401] -&gt; 401 OK
+CT15 POST /api/products [403] -&gt; 403 OK
+CT16 GET /api/products/{id} [200] -&gt; 200 OK
+CT17 GET /api/products/{id} [400] -&gt; 400 OK
+CT18 GET /api/products/{id} [404] -&gt; 404 OK
+CT19 POST /api/purchases [201] -&gt; 201 OK
+CT20 POST /api/purchases [400] -&gt; 400 OK
+CT21 POST /api/purchases [401] -&gt; 401 OK
+CT22 POST /api/purchases [404] -&gt; 404 OK
+CT23 POST /api/purchases [422] -&gt; 422 OK
+CT24 GET /api/purchases [200] -&gt; 200 OK
+CT25 GET /api/purchases [401] -&gt; 401 OK
+CT26 GET /api/purchases/{id} [200] -&gt; 200 OK
+CT27 GET /api/purchases/{id} [400] -&gt; 400 OK
+CT28 GET /api/purchases/{id} [401] -&gt; 401 OK
+CT29 GET /api/purchases/{id} [404] -&gt; 404 OK
+
+29/29 em conformidade. Relatório: C:\projetos\compras\testes-json-schema\relatorio.html</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 21:20</div><div class="txt"><p>Let me check the observations, so I can report them.</p></div></div><details class="tools"><summary>🔧 1 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; grep -o 'propriedade &amp;quot;[^&lt;]*\|propriedade "[^&lt;]*' testes-json-schema/relatorio.html | sort | uniq -c | sort -r
+… (63 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; grep -o 'propriedade &amp;quot;[^&lt;]*\\|propriedade \"[^&lt;]*' testes-json-schema/relatorio.html | sort | uniq -c | sort -rn | head -30; grep -c \"obs.)\" testes-json-schema/relatorio.html"
+}</pre>
+<div class="lbl">Resultado</div><pre>     14 propriedade "details" declarada no schema não veio na resposta
+14</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 21:20</div><div class="txt"><p>I ran the JSON Schema check on all 29 operation and status-code combinations, and every response body matches the schema the Swagger declares for it. No conformance errors were found.</p><p>The checks cover all 10 operations (verb + endpoint) in the Swagger, one per declared status code: <code>/health</code> 2, <code>register</code> 3, <code>login</code> 3, <code>users/me</code> 2, <code>GET /products</code> 1, <code>POST /products</code> 4, <code>products/{id}</code> 3, <code>POST /purchases</code> 5, <code>GET /purchases</code> 2, <code>purchases/{id}</code> 4. Nothing beyond the JSON Schema check was run.</p><p>For each test, the report shows the request sent (token shortened), the expected schema with its references filled in, the response body, and any errors found. A test counts as failed if the status code differs from the expected one, the body isn't JSON, or a field breaks a schema rule (type, integer vs. decimal number, allowed values, format such as date-time, email or uuid, <code>oneOf</code>, minimum).</p><p>Things to know:</p><ul><li><strong>Swagger path:</strong> the file is at <code>docs/swagger.json</code>. The path you gave, <code>src/docs/swagger.json</code>, doesn't exist.</li><li><strong>One observation, not an error:</strong> in 14 error responses (400/401/403/404/409/422), the <code>details</code> field declared in the <code>Error</code> schema doesn't come back. The schema doesn't list <code>details</code> as required, so this doesn't break the contract. It may still be a gap between the documentation and the API.</li><li><strong>Status 503 of <code>/health</code>:</strong> this status only happens when the API is unhealthy. To get it, the script briefly starts a second instance on port 3101 with a 1 MB memory limit, then shuts it down. Your instance on port 3000 isn't touched.</li><li><strong>Data created:</strong> the success tests created one user, one product and one purchase in the in-memory database. This lowered the stock of products 1 and 4. Everything goes back to the original state when the API restarts.</li><li><strong>Earlier run:</strong> the folder already had a run from 2026-12-02 (<code>relatorio.md</code>, <code>resultados.json</code>, <code>schema-tests.mjs</code>). I left those files as they were and created new ones next to them.</li></ul><p>To run it again: <code>node testes-json-schema/schema-tests-html.mjs</code></p><p>Files are in <code>C:\projetos\compras\testes-json-schema\</code>:</p><ul><li><code>relatorio.html</code></li><li><code>schema-tests-html.mjs</code></li></ul></div></div><div class="msg user"><div class="who">Você · 03/12/2026, 21:38</div><div class="txt"><p>Criar skill:</p><p>Quero transformar esse prompt em um skill. </p><p>O skill irá se chamar /testar-json-schema-de-apis e ele terá também argumentos que permitirão que o usuário altere partes variáveis de suas instruções. </p><p>Os argumentos serão passados da seguinte forma: /testar-json-schema-de-apis --argumento="valor" --argumento2="valor"</p><p>Veja abaixo os argumentos que quero que sejam criados e utilizados pelo skill:</p><ul><li>Funcionalidade Primária</li></ul><p>Ex. Compra</p><ul><li>Caminho do Swagger</li></ul><p>Ex. src/docs/swagger.json</p><ul><li>URL do Servidor</li></ul><p>Ex. http://localhost:3000</p><ul><li>Dados contidos no Banco de Dados</li></ul><p>Ex. Produtos e Usuários</p><ul><li>Arquivo com Dados de Teste</li></ul><p>Ex. README.md</p><ul><li>Tipo de relatório</li></ul><p>Ex. HTML</p><ul><li>Caminho da pasta do relatório</li></ul><p>Ex. relatórios/relatorio.html</p><p>Após criar esse skill, crie também um Manual de Uso desse skill, contendo: Nome, objetivo, modo de uso, argumentos esperados e saída esperada.</p><p>Vou usar esse skill em diversos projetos, logo, salve ele na pasta de skills no nível de usuário.</p></div></div><details class="tools"><summary>🔧 4 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> ls -la C:/Users/Faria/.claude/ C:/Users/Faria/.claude/skills 2&gt;&amp;1 | head -40</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "ls -la C:/Users/Faria/.claude/ C:/Users/Faria/.claude/skills 2&gt;&amp;1 | head -40"
+}</pre>
+<div class="lbl">Resultado</div><pre>C:/Users/Faria/.claude/:
+total 58
+drwxr-xr-x 1 Faria 197121    0 Dec  3 21:38 .
+drwxr-xr-x 1 Faria 197121    0 Dec  3 21:34 ..
+-rw-r--r-- 1 Faria 197121  695 Dec  3 20:02 .credentials.json
+-rw-r--r-- 1 Faria 197121   24 Dec  3 21:38 .last-cleanup
+-rw-r--r-- 1 Faria 197121  161 Dec  3 20:02 .last-update-result.json
+drwxr-xr-x 1 Faria 197121    0 Dec  3 21:34 backups
+drwxr-xr-x 1 Faria 197121    0 Dec  1 20:28 cache
+drwxr-xr-x 1 Faria 197121    0 Dec  1 20:28 downloads
+drwxr-xr-x 1 Faria 197121    0 Dec  3 21:38 file-history
+-rw-r--r-- 1 Faria 197121 5141 Dec  3 21:38 history.jsonl
+drwxr-xr-x 1 Faria 197121    0 Dec  3 21:19 paste-cache
+drwxr-xr-x 1 Faria 197121    0 Dec  3 21:27 plugins
+drwxr-xr-x 1 Faria 197121    0 Dec  1 20:38 projects
+drwxr-xr-x 1 Faria 197121    0 Dec  3 21:19 session-env
+drwxr-xr-x 1 Faria 197121    0 Dec  3 20:35 sessions
+-rw-r--r-- 1 Faria 197121  826 Dec  1 20:40 settings.json
+drwxr-xr-x 1 Faria 197121    0 Dec  3 21:18 shell-snapshots
+drwxr-xr-x 1 Faria 197121    0 Dec  3 20:02 skills
+drwxr-xr-x 1 Faria 197121    0 Dec  1 20:33 spares
+
+C:/Users/Faria/.claude/skills:
+total 8
+drwxr-xr-x 1 Faria 197121 0 Dec  3 20:02 .
+drwxr-xr-x 1 Faria 197121 0 Dec  3 21:38 ..
+drwxr-xr-x 1 Faria 197121 0 Dec  3 20:02 .trash
+drwxr-xr-x 1 Faria 197121 0 Dec  1 20:37 synced</pre></details><details class="tool"><summary><b>Write</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md</summary>
+<div class="lbl">Entrada</div><pre>---
+name: testar-json-schema-de-apis
+description: Testa se as respostas de uma API REST estão em conformidade com o JSON Schema declarado no Swagger/OpenAPI, cobrindo cada operação (verbo + endpoint) e cada status code documentado, e gera um relatório (HTML, Markdown ou JSON). Use quando o usuário invocar /testar-json-schema-de-apis ou pedir para validar respostas de API contra o JSON Schema do Swagger.
+argument-hint: --funcionalidade="Compra" --swagger="docs/swagger.json" --url="http://localhost:3000" --dados="Produtos e Usuários" --arquivo-dados="README.md" --tipo-relatorio="HTML" --caminho-relatorio="relatorios/relatorio.html"
+---
+
+# Testar JSON Schema de APIs
+
+Argumentos recebidos: `$ARGUMENTS`
+
+## 1. Interpretar os argumentos
+
+Os argumentos chegam no formato `--nome="valor"` (aspas simples, duplas ou sem aspas). Extraia cada um; quando faltar algum, use o padrão da tabela e informe o padrão usado no resumo final.
+
+| Argumento | Significado | Padrão quando ausente |
+|---|---|---|
+| `--funcionalidade` | Funcionalidade primária da API (ex.: Compra) | `info.title` do Swagger |
+| `--swagger` | Caminho do arquivo Swagger/OpenAPI (JSON ou YAML) | procure `swagger.json`, `openapi.json`, `swagger.yaml`, `openapi.yaml` no projeto |
+| `--url` | URL do servidor onde a API está de pé | `http://localhost:3000` |
+| `--dados` | Que dados já existem no banco (ex.: Produtos e Usuários) | descubra a partir do arquivo de dados de teste |
+| `--arquivo-dados` | Arquivo que lista os dados de teste já cadastrados | `README.md` |
+| `--tipo-relatorio` | `HTML`, `Markdown` ou `JSON` (sem diferenciar maiúsculas) | `HTML` |
+| `--caminho-relatorio` | Caminho do arquivo do relatório | `relatorios/relatorio.&lt;ext&gt;` (`html`, `md` ou `json`) |
+
+Caminhos relativos são relativos ao diretório de trabalho atual. Se `--caminho-relatorio` apontar para uma pasta (termina em `/` ou não tem extensão), grave `relatorio.&lt;ext&gt;` dentro dela.
+
+Se um caminho informado não existir, procure o arquivo equivalente no projeto (ex.: `docs/swagger.json` quando foi pedido `src/docs/swagger.json`), use-o e registre a divergência no relatório e no resumo. Só pare e pergunte ao usuário se não encontrar nenhum candidato.
+
+## 2. Objetivo
+
+Testar a API da funcionalidade **{funcionalidade}** para avaliar se as respostas obtidas das requisições às suas operações estão em conformidade com o JSON Schema proposto no Swagger.
+
+Contexto:
+
+- O Swagger está em **{swagger}**.
+- "Operação" é a combinação verbo + endpoint.
+- A API já está de pé e acessível em **{url}**. Confirme com uma requisição simples antes de começar; se não responder, pare e avise o usuário (não suba a API por conta própria).
+- "JSON Schema" é o modelo JSON da resposta devolvida após uma requisição à API.
+- Há respostas diferentes por status code: se uma operação documenta 3 status codes, são 3 verificações de JSON Schema para essa operação.
+- Já existem **{dados}** cadastrados no banco, listados em **{arquivo-dados}**. Use esses dados (credenciais, IDs etc.) para montar as requisições.
+
+## 3. Regras
+
+- Execute **apenas** os testes de verificação do JSON Schema descritos acima. Não aplique técnicas de teste adicionais (sem testes de limite, carga, segurança, regras de negócio etc.).
+- Cubra **todas** as combinações operação + status code declaradas no Swagger. Para cada uma, monte a requisição mais simples que provoca aquele status.
+- Se um status não puder ser provocado sem alterar o ambiente (ex.: 500, 503), tente um meio não destrutivo (ex.: uma instância auxiliar em outra porta com configuração degradada, desligada ao final). Se não houver meio seguro, registre a verificação como **não executada**, com o motivo. Nunca derrube nem reinicie a instância informada em `--url`.
+- Use valores únicos (ex.: timestamp) em cadastros, para que a verificação possa ser executada mais de uma vez sem gerar conflitos.
+- Registre todos os testes executados e gere ao final um relatório no formato **{tipo-relatorio}**, em **{caminho-relatorio}**, contendo para cada teste:
+  1. a requisição enviada,
+  2. o JSON Schema esperado,
+  3. o JSON que veio no corpo da resposta,
+  4. os possíveis erros identificados.
+
+## 4. Como executar
+
+1. Leia o Swagger e liste as operações e os status codes documentados.
+2. Leia o `{arquivo-dados}` para obter credenciais e IDs existentes.
+3. Escreva um script Node.js (ESM, Node 18+, `fetch` nativo) **ao lado do relatório**, chamado `schema-tests.mjs`, que importa a biblioteca do skill:
+
+   ```js
+   import { loadSpec, expectedSchema, runCheck, writeReport } from 'file:///&lt;caminho-absoluto-do-skill&gt;/scripts/schema-lib.mjs';
+   ```
+
+   O caminho da biblioteca é `scripts/schema-lib.mjs` dentro da pasta deste skill (`~/.claude/skills/testar-json-schema-de-apis/`). Use a URL `file:///` absoluta para funcionar em Windows, macOS e Linux.
+
+   API da biblioteca:
+   - `loadSpec(caminho)` → objeto da spec (JSON; para YAML converta antes ou peça ao usuário).
+   - `expectedSchema(spec, specPath, method, status)` → schema da resposta com todos os `$ref` resolvidos (ou `null` se não documentado).
+   - `runCheck({ spec, baseUrl, id, op, specPath, method, status, scenario, url, headers, body })` → envia a requisição, valida e devolve o resultado do teste. `url` é o caminho real (ex.: `/api/products/1`); `specPath` é a chave em `paths` (ex.: `/products/{id}`), já sem o prefixo de `servers`.
+   - `notExecuted({ id, op, status, scenario, reason, schema })` → registra uma verificação não executada.
+   - `writeReport({ results, file, type, meta })` → grava o relatório (`type`: `html`, `markdown` ou `json`). `meta` aceita `title`, `funcionalidade`, `baseUrl`, `swagger`, `notes` (lista de observações sobre a execução, ex.: divergências de caminho).
+
+4. Execute o script, confira a saída e corrija o próprio script se algum cenário não provocou o status esperado por erro de montagem da requisição (não da API).
+5. Não altere o código da API em teste.
+
+### Critérios de validação (implementados na bibli
+… (881 caracteres omitidos)</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\scripts\schema-lib.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Biblioteca do skill testar-json-schema-de-apis.
+// Resolve $ref do OpenAPI, valida respostas contra o JSON Schema e gera relatórios (HTML, Markdown, JSON).
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+
+// ---------- spec ----------
+export function loadSpec(file) {
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+function getRef(spec, ref) {
+  return ref.replace(/^#\//, '').split('/').map((k) =&gt; k.replace(/~1/g, '/').replace(/~0/g, '~')).reduce((o, k) =&gt; o[k], spec);
+}
+
+export function deref(spec, node, seen = new Set()) {
+  if (Array.isArray(node)) return node.map((n) =&gt; deref(spec, n, seen));
+  if (node &amp;&amp; typeof node === 'object') {
+    if (node.$ref) {
+      if (seen.has(node.$ref)) return { description: `(referência circular a ${node.$ref})` };
+      return deref(spec, getRef(spec, node.$ref), new Set([...seen, node.$ref]));
+    }
+    return Object.fromEntries(Object.entries(node).map(([k, v]) =&gt; [k, deref(spec, v, seen)]));
+  }
+  return node;
+}
+
+export function expectedSchema(spec, specPath, method, status) {
+  const op = spec.paths?.[specPath]?.[method.toLowerCase()];
+  if (!op) throw new Error(`Operação ${method.toUpperCase()} ${specPath} não existe no Swagger`);
+  let resp = op.responses[String(status)] ?? op.responses.default;
+  if (!resp) return null;
+  if (resp.$ref) resp = getRef(spec, resp.$ref);
+  // OpenAPI 3
+  if (resp.content) {
+    const ct = resp.content['application/json'] ?? Object.values(resp.content)[0];
+    return ct?.schema ? deref(spec, ct.schema) : null;
+  }
+  // Swagger 2
+  return resp.schema ? deref(spec, resp.schema) : null;
+}
+
+// ---------- validador ----------
+const FORMATS = {
+  'date-time': (v) =&gt; /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/i.test(v) &amp;&amp; !isNaN(Date.parse(v)),
+  date: (v) =&gt; /^\d{4}-\d{2}-\d{2}$/.test(v) &amp;&amp; !isNaN(Date.parse(v)),
+  email: (v) =&gt; /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+  uuid: (v) =&gt; /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v),
+  uri: (v) =&gt; { try { new URL(v); return true; } catch { return false; } },
+};
+const typeOf = (v) =&gt; (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
+const typeMatches = (t, v) =&gt; { const a = typeOf(v); return t === a || (t === 'number' &amp;&amp; a === 'integer'); };
+const quiet = (s, v) =&gt; validate(s, v).errors.length === 0;
+
+export function validate(schema, value, p = '$', errors = [], notes = []) {
+  if (!schema || typeof schema !== 'object') return { errors, notes };
+  if (value === null &amp;&amp; (schema.nullable || (Array.isArray(schema.type) &amp;&amp; schema.type.includes('null')))) return { errors, notes };
+  if (schema.allOf) schema.allOf.forEach((s) =&gt; validate(s, value, p, errors, notes));
+  if (schema.oneOf) {
+    const m = schema.oneOf.filter((s) =&gt; quiet(s, value)).length;
+    if (m !== 1) errors.push(`${p}: deveria satisfazer exatamente 1 opção de oneOf, satisfez ${m} (valor do tipo ${typeOf(value)})`);
+  }
+  if (schema.anyOf &amp;&amp; !schema.anyOf.some((s) =&gt; quiet(s, value))) errors.push(`${p}: não satisfaz nenhuma opção de anyOf`);
+  const types = Array.isArray(schema.type) ? schema.type : schema.type ? [schema.type] : null;
+  if (types &amp;&amp; !types.some((t) =&gt; typeMatches(t, value))) {
+    errors.push(`${p}: tipo esperado "${types.join('|')}", recebido "${typeOf(value)}" (${JSON.stringify(value)?.slice(0, 80)})`);
+    return { errors, notes };
+  }
+  if (schema.enum &amp;&amp; !schema.enum.some((e) =&gt; JSON.stringify(e) === JSON.stringify(value)))
+    errors.push(`${p}: valor ${JSON.stringify(value)} fora do enum ${JSON.stringify(schema.enum)}`);
+  if (typeof value === 'string') {
+    if (schema.format &amp;&amp; FORMATS[schema.format] &amp;&amp; !FORMATS[schema.format](value)) errors.push(`${p}: valor ${JSON.stringify(value)} não atende ao format "${schema.format}"`);
+    if (schema.minLength !== undefined &amp;&amp; value.length &lt; schema.minLength) errors.push(`${p}: comprimento ${value.length} menor que minLength ${schema.minLength}`);
+    if (schema.maxLength !== undefined &amp;&amp; value.length &gt; schema.maxLength) errors.push(`${p}: comprimento ${value.length} maior que maxLength ${schema.maxLength}`);
+    if (schema.pattern &amp;&amp; !new RegExp(schema.pattern).test(value)) errors.push(`${p}: valor ${JSON.stringify(value)} não casa com pattern ${schema.pattern}`);
+  }
+  if (typeof value === 'number') {
+    if (schema.minimum !== undefined &amp;&amp; (schema.exclusiveMinimum === true ? value &lt;= schema.minimum : value &lt; schema.minimum)) errors.push(`${p}: valor ${value} abaixo do minimum ${schema.minimum}`);
+    if (schema.maximum !== undefined &amp;&amp; (schema.exclusiveMaximum === true ? value &gt;= schema.maximum : value &gt; schema.maximum)) errors.push(`${p}: valor ${value} acima do maximum ${schema.maximum}`);
+  }
+  if (value &amp;&amp; typeof value === 'object' &amp;&amp; !Array.isArray(value)) {
+    const req = schema.required || [];
+    for (const r of req) if (!(r in value)) errors.push(`${p}: propriedade obrigatória "${r}" ausente`);
+    const props = schema.properties || {};
+    for (const [k, s] of Object.entries(props)) {
+      if (k in value) validate(s, value[k], `${p}.${k}`, errors, notes);
+      else if (!req.includes(k)) notes.push(`${p}: propriedade "${k}" declarada no schema não veio na resposta`);
+    }
+    for (const k of Object.keys(value)) {
+      if (k in props) continue;
+      if (schema.additionalProperties === false) errors.push(`${p}: propriedade "${k}" não permitida (additionalProperties: false)`);
+      else if (typeof schema.additionalProperties === 'object') validate(schema.additionalProperties, value[k], `${p}.${k}`, errors, notes);
+      else if (schema.properties) notes.push(`${p}: propriedade "${k}" retornada mas não declarada no schema`);
+    }
+  }
+  if (Array.isArray(value)) {
+    if (schema.minItems !== undefined &amp;&amp; value.length &lt; schema.minItems) errors.push(`${p}: ${value.length} itens, minItems ${schema.minItems}`);
+    if (schema.maxItems !== undefined &amp;&amp; value.length &gt; schema.maxItems) errors
+… (11034 caracteres omitidos)</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\scripts\schema-lib.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md</summary>
+<div class="lbl">Entrada</div><pre># Manual de uso: `/testar-json-schema-de-apis`
+
+## Nome
+
+`testar-json-schema-de-apis`. É um skill de usuário do Claude Code, instalado em `~/.claude/skills/testar-json-schema-de-apis/` e disponível em qualquer projeto.
+
+## Objetivo
+
+Verificar se as respostas de uma API REST estão em conformidade com o JSON Schema declarado no Swagger/OpenAPI.
+
+- Cada **operação** (verbo + endpoint) é testada uma vez **para cada status code documentado**. Uma operação com 200, 400 e 404 gera 3 verificações.
+- Só a conformidade do corpo da resposta com o schema é avaliada. O skill não aplica outras técnicas de teste (limites, carga, segurança, regras de negócio).
+- Ao final, gera um relatório com a requisição enviada, o JSON Schema esperado, o JSON recebido e os erros encontrados em cada verificação.
+
+## Modo de uso
+
+Pré-requisitos:
+
+- A API precisa estar de pé e acessível na URL informada. O skill não sobe nem reinicia a API.
+- O projeto precisa ter um arquivo Swagger/OpenAPI em JSON (OpenAPI 3 ou Swagger 2).
+- Node.js 18 ou superior no ambiente.
+
+No Claude Code, dentro da pasta do projeto, digite:
+
+```
+/testar-json-schema-de-apis --argumento="valor" --argumento2="valor"
+```
+
+Exemplo completo:
+
+```
+/testar-json-schema-de-apis --funcionalidade="Compra" --swagger="docs/swagger.json" --url="http://localhost:3000" --dados="Produtos e Usuários" --arquivo-dados="README.md" --tipo-relatorio="HTML" --caminho-relatorio="relatorios/relatorio.html"
+```
+
+Exemplo mínimo (usa os padrões para tudo que não for informado):
+
+```
+/testar-json-schema-de-apis --funcionalidade="Pedidos" --url="http://localhost:8080"
+```
+
+Passos que o skill executa:
+
+1. Interpreta os argumentos e aplica os padrões aos que faltarem.
+2. Lê o Swagger e lista todas as combinações de operação e status code.
+3. Lê o arquivo de dados de teste para obter credenciais e IDs existentes.
+4. Escreve um script `schema-tests.mjs` ao lado do relatório. O script usa a biblioteca do skill (`scripts/schema-lib.mjs`) e monta uma requisição para cada combinação.
+5. Executa o script, valida cada resposta e grava o relatório.
+6. Mostra um resumo no chat.
+
+## Argumentos esperados
+
+Todos são opcionais. As aspas são recomendadas quando o valor tem espaços.
+
+| Argumento | Descrição | Exemplo | Padrão |
+|---|---|---|---|
+| `--funcionalidade` | Funcionalidade primária da API testada | `"Compra"` | `info.title` do Swagger |
+| `--swagger` | Caminho do arquivo Swagger/OpenAPI | `"src/docs/swagger.json"` | busca `swagger.json`/`openapi.json` no projeto |
+| `--url` | URL do servidor da API | `"http://localhost:3000"` | `http://localhost:3000` |
+| `--dados` | Dados já cadastrados no banco | `"Produtos e Usuários"` | descobertos a partir do arquivo de dados |
+| `--arquivo-dados` | Arquivo que lista os dados de teste | `"README.md"` | `README.md` |
+| `--tipo-relatorio` | Formato do relatório: `HTML`, `Markdown` ou `JSON` | `"HTML"` | `HTML` |
+| `--caminho-relatorio` | Arquivo (ou pasta) do relatório | `"relatorios/relatorio.html"` | `relatorios/relatorio.&lt;ext&gt;` |
+
+Comportamentos:
+
+- **Caminho inexistente:** se o caminho do Swagger ou do arquivo de dados não existir, o skill procura o equivalente no projeto, usa-o e registra a divergência no relatório. Só pergunta ao usuário se não achar nenhum candidato.
+- **Pasta como destino:** se `--caminho-relatorio` for uma pasta, o relatório é gravado como `relatorio.&lt;ext&gt;` dentro dela.
+- **Status difíceis de provocar** (500, 503): o skill tenta um meio que não afete o ambiente, como uma instância auxiliar em outra porta. Se não houver um, a verificação aparece como "não executada", com o motivo.
+
+## Saída esperada
+
+1. **Relatório** no formato e caminho escolhidos, contendo:
+   - Cabeçalho com a funcionalidade, a data da execução, a URL alvo, o Swagger usado e notas sobre a execução.
+   - Totais: verificações, em conformidade, fora de conformidade, não executadas e com observações.
+   - Uma tabela-resumo: ID, operação, status esperado, status recebido, cenário e resultado.
+   - Para cada verificação:
+     1. a requisição enviada (método, URL, headers com o token mascarado, corpo);
+     2. o JSON Schema esperado, com os `$ref` resolvidos;
+     3. o JSON recebido no corpo da resposta;
+     4. os possíveis erros identificados, mais as observações que não violam o schema.
+2. **Script** `schema-tests.mjs` na mesma pasta do relatório. Para repetir a verificação: `node &lt;pasta-do-relatorio&gt;/schema-tests.mjs`.
+3. **Resumo no chat** com os totais, as falhas e seus erros, as observações recorrentes, os padrões assumidos, as divergências de caminho, os dados criados no ambiente durante os testes e os caminhos dos arquivos gerados.
+
+### O que reprova uma verificação
+
+- Status recebido diferente do esperado.
+- Corpo que não é JSON.
+- Violações de `type` (inclusive integer × number), `enum`, `format` (date-time, date, email, uuid, uri), `oneOf`/`anyOf`/`allOf`, `required`, `nullable`, `minimum`/`maximum`, `minLength`/`maxLength`, `pattern`, `minItems`/`maxItems`, `items` e `additionalProperties: false`.
+
+### O que vira apenas observação
+
+Propriedades retornadas mas não declaradas, e propriedades declaradas mas ausentes, quando o schema não as torna obrigatórias (`required`) nem proibidas (`additionalProperties: false`).
+
+## Limitações
+
+- Swagger em YAML precisa ser convertido para JSON antes, ou o skill pedirá orientação.
+- Os testes que criam registros (cadastros, compras etc.) alteram os dados do ambiente testado.
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md (file state is current in your context — no need to Read it back)</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 21:40</div><div class="txt"><p>Quick sanity check of the library against the Compras API (in the scratchpad, without touching the project):</p></div></div><details class="tools"><summary>🔧 1 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd "C:/Users/Faria/AppData/Local/Temp/claude/s/580370518262/scratchpad" &amp;&amp; cat &gt; t.mjs &lt;&lt;'EOF'</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd \"C:/Users/Faria/AppData/Local/Temp/claude/s/580370518262/scratchpad\" &amp;&amp; cat &gt; t.mjs &lt;&lt;'EOF'\nimport { loadSpec, runCheck, validate, writeReport, notExecuted } from 'file:///C:/Users/Faria/.claude/skills/testar-json-schema-de-apis/scripts/schema-lib.mjs';\nconst spec = loadSpec('C:/projetos/compras/docs/swagger.json');\nconst b = 'http://localhost:3000';\nconst r = [\n  await runCheck({ spec, baseUrl: b, id: 'CT01', op: 'GET /api/products/{id}', specPath: '/products/{id}', method: 'get', status: 200, scenario: 'ok', url: '/api/products/1' }),\n  await runCheck({ spec, baseUrl: b, id: 'CT02', op: 'GET /api/users/me', specPath: '/users/me', method: 'get', status: 401, scenario: 'sem token', url: '/api/users/me' }),\n  notExecuted({ id: 'CT03', op: 'GET /x', status: 500, scenario: 'x', reason: 'teste' }),\n];\nconsole.log(validate({ type: 'object', required: ['a'], properties: { b: { type: 'integer' } } }, { b: 1.5 }).errors);\nfor (const t of ['html', 'markdown', 'json']) writeReport({ results: r, file: `out/r.${t}`, type: t, meta: { funcionalidade: 'Compra', baseUrl: b, swagger: 'docs/swagger.json' } });\nEOF\nnode t.mjs &amp;&amp; grep -c \"Conforme\" out/r.html"
+}</pre>
+<div class="lbl">Resultado</div><pre>CT01 GET /api/products/{id} [200] -&gt; 200 OK
+CT02 GET /api/users/me [401] -&gt; 401 OK
+CT03 GET /x [500] -&gt; NÃO EXECUTADO (teste)
+[
+  '$: propriedade obrigatória "a" ausente',
+  '$.b: tipo esperado "integer", recebido "number" (1.5)'
+]
+
+2/2 em conformidade, 1 não executada(s). Relatório: C:\Users\Faria\AppData\Local\Temp\claude\s\580370518262\scratchpad\out\r.html
+
+2/2 em conformidade, 1 não executada(s). Relatório: C:\Users\Faria\AppData\Local\Temp\claude\s\580370518262\scratchpad\out\r.markdown
+
+2/2 em conformidade, 1 não executada(s). Relatório: C:\Users\Faria\AppData\Local\Temp\claude\s\580370518262\scratchpad\out\r.json
+2
+Shell cwd was reset to C:\projetos\compras</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 21:40</div><div class="txt"><p>Criei o skill <code>/testar-json-schema-de-apis</code> na pasta de skills do usuário, então ele funciona em qualquer projeto. O Claude Code já o reconheceu e ele aparece na lista de skills desta sessão.</p><p>Ainda não rodei o skill completo pelo comando. Testei só a biblioteca contra a API de Compras: ela validou duas respostas reais (200 e 401), acusou corretamente um campo obrigatório ausente e um decimal onde se esperava inteiro, e gerou os relatórios nos três formatos.</p><p><strong>Como usar:</strong></p><pre><code>/testar-json-schema-de-apis --funcionalidade="Compra" --swagger="docs/swagger.json" --url="http://localhost:3000" --dados="Produtos e Usuários" --arquivo-dados="README.md" --tipo-relatorio="HTML" --caminho-relatorio="relatorios/relatorio.html"</code></pre><p><strong>Argumentos:</strong> todos são opcionais. Os que faltarem recebem um valor padrão, que o skill informa no resumo final.</p><table><thead><tr><th>Argumento</th><th>Padrão</th></tr></thead><tbody><tr><td><code>--funcionalidade</code></td><td>título do Swagger</td></tr><tr><td><code>--swagger</code></td><td>procura <code>swagger.json</code>/<code>openapi.json</code> no projeto</td></tr><tr><td><code>--url</code></td><td><code>http://localhost:3000</code></td></tr><tr><td><code>--dados</code></td><td>descobertos a partir do arquivo de dados</td></tr><tr><td><code>--arquivo-dados</code></td><td><code>README.md</code></td></tr><tr><td><code>--tipo-relatorio</code></td><td><code>HTML</code> (também aceita <code>Markdown</code> e <code>JSON</code>)</td></tr><tr><td><code>--caminho-relatorio</code></td><td><code>relatorios/relatorio.&lt;ext&gt;</code></td></tr></tbody></table><p><strong>Decisões que tomei e que você pode querer mudar:</strong></p><ul><li><strong>Biblioteca junto com o skill:</strong> a validação e a geração do relatório ficam num script fixo. Em cada projeto, o Claude só escreve as requisições, num <code>schema-tests.mjs</code> gravado ao lado do relatório. Assim o relatório sai igual em todos os projetos.</li><li><strong>Caminho que não existe:</strong> se o caminho do Swagger ou do arquivo de dados estiver errado, o skill procura o arquivo equivalente no projeto e registra a diferença no relatório. Foi o que aconteceu com <code>src/docs/swagger.json</code>. Ele só pergunta a você se não encontrar nenhum.</li><li><strong>Status difíceis de provocar</strong> (500, 503): o skill tenta um meio que não mexa na API em uso, como uma segunda instância em outra porta. Se não houver um meio seguro, a verificação aparece como "não executada", com o motivo.</li><li><strong>Limitação:</strong> o Swagger precisa estar em JSON. YAML não é lido diretamente.</li></ul><p>Arquivos em <code>C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\</code>:</p><ul><li><code>SKILL.md</code>: instruções do skill</li><li><code>MANUAL.md</code>: manual de uso, com nome, objetivo, modo de uso, argumentos e saída esperada</li><li><code>scripts\schema-lib.mjs</code>: biblioteca de validação e geração do relatório</li></ul></div></div><div class="msg user"><div class="who">Você · 03/12/2026, 21:48</div><div class="txt"><p>Tenho uma skill no nível de usuário chamada /testar-json-schema-de-apis. Ela pede argumentos, mas quando o usuário não fornece-los, quero iniciar uma sessão interativa, onde o skill faz perguntas para coletar as informações não informadas.</p></div></div><details class="tools"><summary>🔧 4 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Edit</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md</summary>
+<div class="lbl">Entrada</div><pre>{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Faria\\.claude\\skills\\testar-json-schema-de-apis\\SKILL.md",
+  "old_string": "Os argumentos chegam no formato `--nome=\"valor\"` (aspas simples, duplas ou sem aspas). Extraia cada um; quando faltar algum, use o padrão da tabela e informe o padrão usado no resumo final.\n\n| Argumento | Significado | Padrão quando ausente |",
+  "new_string": "Os argumentos chegam no formato `--nome=\"valor\"` (aspas simples, duplas ou sem aspas). Extraia cada um. Os que faltarem são coletados numa sessão interativa (seção 1.1).\n\n| Argumento | Significado | Sugestão padrão |"
+}</pre>
+<div class="lbl">Resultado</div><pre>The file C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Edit</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md</summary>
+<div class="lbl">Entrada</div><pre>{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Faria\\.claude\\skills\\testar-json-schema-de-apis\\SKILL.md",
+  "old_string": "Se um caminho informado não existir, procure o arquivo equivalente no projeto (ex.: `docs/swagger.json` quando foi pedido `src/docs/swagger.json`), use-o e registre a divergência no relatório e no resumo. Só pare e pergunte ao usuário se não encontrar nenhum candidato.",
+  "new_string": "Se um caminho informado não existir, procure o arquivo equivalente no projeto (ex.: `docs/swagger.json` quando foi pedido `src/docs/swagger.json`), use-o e registre a divergência no relatório e no resumo. Só pare e pergunte ao usuário se não encontrar nenhum candidato.\n\n### 1.1 Sessão interativa para os argumentos ausentes\n\nSe **todos** os 7 argumentos vierem informados, pule esta seção. Se `$ARGUMENTS` contiver `--nao-interativo`, também pule: use as sugestões padrão para os ausentes e liste-as no resumo final.\n\nCaso contrário, antes de qualquer teste:\n\n1. **Descubra sugestões primeiro**, para que as perguntas tragam opções concretas e não só campos em branco:\n   - `--swagger`: procure `swagger.json`, `openapi.json`, `swagger.yaml`, `openapi.yaml` no projeto (ignorando `node_modules`).\n   - `--funcionalidade`: `info.title` e as `tags` do Swagger encontrado.\n   - `--url`: `servers` do Swagger, porta em `package.json`, `.env` ou configs; teste quais respondem.\n   - `--arquivo-dados`: `README.md`, arquivos de seed/fixtures (ex.: `seed.js`, `*.sql`, `fixtures/`).\n   - `--dados`: entidades listadas no arquivo de dados (ex.: \"Produtos e Usuários\").\n   - `--tipo-relatorio`: HTML, Markdown, JSON.\n   - `--caminho-relatorio`: `relatorios/relatorio.&lt;ext&gt;`, usando a extensão do tipo escolhido.\n2. **Pergunte com a ferramenta `AskUserQuestion`**, apenas sobre os argumentos ausentes:\n   - Uma pergunta por argumento, no máximo 4 por chamada. Com mais de 4 ausentes, faça uma segunda chamada. Ordem: `funcionalidade`, `swagger`, `url`, `arquivo-dados`; depois `dados`, `tipo-relatorio`, `caminho-relatorio`.\n   - Cada pergunta tem de 2 a 4 opções vindas da descoberta. A melhor opção vem primeiro, com \" (Recomendado)\" no rótulo. O usuário sempre pode digitar outro valor em \"Other\"; não crie uma opção \"Outro\".\n   - `header` curto (até 12 caracteres): \"Função\", \"Swagger\", \"URL\", \"Arq. dados\", \"Dados\", \"Relatório\", \"Destino\".\n   - Se só houver um candidato real, ofereça-o mais uma alternativa plausível (ex.: para `--url`, `http://localhost:3000` e `http://localhost:8080`).\n   - `--dados` pode ter `multiSelect: true` quando houver várias entidades detectadas; junte as escolhidas com \" e \".\n   - Pergunte `--caminho-relatorio` depois de conhecer o `--tipo-relatorio` (na segunda chamada ou numa chamada própria), para sugerir a extensão certa.\n3. **Valide as respostas**: se o usuário digitar um caminho que não existe ou uma URL que não responde, avise e pergunte de novo só aquele argumento.\n4. **Confirme em uma linha** os valores finais (informados + coletados) antes de começar os testes, sem pedir nova aprovação.\n\nSe a ferramenta `AskUserQuestion` não estiver disponível (ex.: execução não interativa), use as sugestões padrão e registre isso no resumo final."
+}</pre>
+<div class="lbl">Resultado</div><pre>The file C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Edit</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md</summary>
+<div class="lbl">Entrada</div><pre>{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Faria\\.claude\\skills\\testar-json-schema-de-apis\\SKILL.md",
+  "old_string": "os padrões de argumento assumidos,",
+  "new_string": "os valores de argumento usados (indicando quais vieram do comando, quais da sessão interativa e quais do padrão),"
+}</pre>
+<div class="lbl">Resultado</div><pre>The file C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Edit</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md</summary>
+<div class="lbl">Entrada</div><pre>{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Faria\\.claude\\skills\\testar-json-schema-de-apis\\SKILL.md",
+  "old_string": "argument-hint: --funcionalidade=\"Compra\"",
+  "new_string": "argument-hint: (opcional; os ausentes são perguntados) --funcionalidade=\"Compra\""
+}</pre>
+<div class="lbl">Resultado</div><pre>The file C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\SKILL.md has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 21:49</div><div class="txt"><p>Now the manual:</p></div></div><details class="tools"><summary>🔧 4 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Edit</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md</summary>
+<div class="lbl">Entrada</div><pre>{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Faria\\.claude\\skills\\testar-json-schema-de-apis\\MANUAL.md",
+  "old_string": "Exemplo mínimo (usa os padrões para tudo que não for informado):\n\n```\n/testar-json-schema-de-apis --funcionalidade=\"Pedidos\" --url=\"http://localhost:8080\"\n```\n\nPassos que o skill executa:\n\n1. Interpreta os argumentos e aplica os padrões aos que faltarem.",
+  "new_string": "Modo interativo: sem argumentos, ou com só alguns, o skill pergunta os que faltarem:\n\n```\n/testar-json-schema-de-apis\n/testar-json-schema-de-apis --funcionalidade=\"Pedidos\" --url=\"http://localhost:8080\"\n```\n\nNa sessão interativa, o skill:\n\n- Primeiro analisa o projeto para sugerir valores: arquivos Swagger encontrados, `info.title` e tags, URLs que respondem, README e arquivos de seed.\n- Pergunta só os argumentos ausentes, até 4 por vez. Com mais de 4 faltando, faz uma segunda rodada.\n- Em cada pergunta, oferece de 2 a 4 opções, com a recomendada primeiro. Você também pode digitar outro valor em \"Other\".\n- Se um caminho digitado não existir, ou uma URL não responder, pergunta de novo só aquele argumento.\n- Antes de começar, mostra em uma linha os valores finais.\n\nModo não interativo: use os padrões para os ausentes, sem perguntas (útil em automações):\n\n```\n/testar-json-schema-de-apis --nao-interativo --url=\"http://localhost:8080\"\n```\n\nPassos que o skill executa:\n\n1. Interpreta os argumentos e pergunta os que faltarem, ou usa os padrões com `--nao-interativo`."
+}</pre>
+<div class="lbl">Resultado</div><pre>The file C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Edit</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md</summary>
+<div class="lbl">Entrada</div><pre>{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Faria\\.claude\\skills\\testar-json-schema-de-apis\\MANUAL.md",
+  "old_string": "Todos são opcionais. As aspas são recomendadas quando o valor tem espaços.\n\n| Argumento | Descrição | Exemplo | Padrão |",
+  "new_string": "Todos são opcionais: o que não for informado é perguntado na sessão interativa. A coluna \"Sugestão padrão\" mostra a opção recomendada nas perguntas, e o valor usado com `--nao-interativo`. As aspas são recomendadas quando o valor tem espaços.\n\n| Argumento | Descrição | Exemplo | Sugestão padrão |"
+}</pre>
+<div class="lbl">Resultado</div><pre>The file C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Edit</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md</summary>
+<div class="lbl">Entrada</div><pre>{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Faria\\.claude\\skills\\testar-json-schema-de-apis\\MANUAL.md",
+  "old_string": "| `--caminho-relatorio` | Arquivo (ou pasta) do relatório | `\"relatorios/relatorio.html\"` | `relatorios/relatorio.&lt;ext&gt;` |",
+  "new_string": "| `--caminho-relatorio` | Arquivo (ou pasta) do relatório | `\"relatorios/relatorio.html\"` | `relatorios/relatorio.&lt;ext&gt;` |\n| `--nao-interativo` | Flag sem valor: não pergunta nada e usa as sugestões padrão | `--nao-interativo` | desligada |"
+}</pre>
+<div class="lbl">Resultado</div><pre>The file C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Edit</b> C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md</summary>
+<div class="lbl">Entrada</div><pre>{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Faria\\.claude\\skills\\testar-json-schema-de-apis\\MANUAL.md",
+  "old_string": "as observações recorrentes, os padrões assumidos,",
+  "new_string": "as observações recorrentes, os valores de argumento usados e sua origem (comando, sessão interativa ou padrão),"
+}</pre>
+<div class="lbl">Resultado</div><pre>The file C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\MANUAL.md has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 21:49</div><div class="txt"><p>Atualizei o <code>/testar-json-schema-de-apis</code>: quando faltar algum argumento, o skill agora pergunta os que não foram informados antes de começar os testes. Ainda não executei o skill para ver as perguntas na prática.</p><p><strong>Como funciona:</strong></p><ul><li><strong>Quando pergunta:</strong> se o comando vier com os 7 argumentos, ele segue direto, sem perguntar nada. Se faltar algum, sem argumentos ou com só parte deles, abre a sessão interativa.</li><li><strong>Sugestões:</strong> antes de perguntar, o skill analisa o projeto. Ele procura os arquivos Swagger, o título e as tags da API, as URLs que respondem, o README e os arquivos de dados iniciais. Assim cada pergunta já traz de 2 a 4 opções, com a recomendada em primeiro lugar. Você pode escolher uma delas ou digitar outro valor em "Other".</li><li><strong>Ordem das perguntas:</strong> são até 4 por vez. Com 7 argumentos faltando, vêm duas rodadas:<ul><li>primeira: funcionalidade, Swagger, URL e arquivo de dados;</li><li>segunda: dados, tipo de relatório e caminho do relatório.</li></ul></li><li><strong>Caminho do relatório:</strong> ele é perguntado depois do tipo, para que a sugestão já venha com a extensão certa.</li><li><strong>Dados:</strong> quando o projeto tem várias entidades (ex.: Produtos e Usuários), você pode marcar mais de uma.</li><li><strong>Respostas inválidas:</strong> se você digitar um caminho que não existe ou uma URL que não responde, o skill pergunta de novo só aquele argumento.</li><li><strong>Confirmação:</strong> antes de testar, mostra numa linha os valores finais e segue sem pedir nova aprovação.</li></ul><p><strong>Decisão que tomei e que você pode querer mudar:</strong></p><ul><li><strong><code>--nao-interativo</code>:</strong> criei essa flag, que você não pediu, para uso em automações. Com ela, o skill não pergunta nada e usa as sugestões padrão para os argumentos ausentes. Se a ferramenta de perguntas não estiver disponível, ele faz o mesmo e avisa no resumo final.</li></ul><p>Também atualizei o manual com o modo interativo, a nova flag e a origem de cada valor usado (comando, pergunta ou padrão).</p><p>Arquivos alterados, em <code>C:\Users\Faria\.claude\skills\testar-json-schema-de-apis\</code>:</p><ul><li><code>SKILL.md</code></li><li><code>MANUAL.md</code></li></ul></div></div><div class="cmd">⌘ <code>/skills</code> → No changes</div><div class="cmd">⌘ <code>/skills</code> → Updated 1 skill in this project</div><div class="cmd">⌘ <code>/testar-json-schema-de-apis</code></div><div class="msg claude"><div class="who">Claude · 03/12/2026, 21:54</div><div class="txt"><p>Nenhum argumento foi informado, então vou primeiro analisar o projeto para sugerir valores nas perguntas.</p></div></div><details class="tools"><summary>🔧 7 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; find . -path ./node_modules -prune -o \( -iname 'swagger*.json' -o -iname 'openapi*.json' -o -iname '*.yaml' -o -i
+… (267 caracteres omitidos) <span class="err">(erro)</span></summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; find . -path ./node_modules -prune -o \\( -iname 'swagger*.json' -o -iname 'openapi*.json' -o -iname '*.yaml' -o -iname 'seed*' -o -iname '*.sql' -o -iname 'README*' \\) -print; ls src/database; curl -s -o /dev/null -w \"3000:%{http_code}\\n\" localhost:3000/health; curl -s -o /dev/null -w \"8080:%{http_code}\\n\" --max-time 2 localhost:8080/health; ls testes-json-schema relatorios 2&gt;&amp;1"
+}</pre>
+<div class="lbl">Resultado</div><pre>Exit code 2
+./docs/swagger.json
+./README.md
+./src/database/seed.js
+memoryDb.js
+seed.js
+3000:200
+8080:000
+ls: cannot access 'relatorios': No such file or directory
+testes-json-schema:
+relatorio.html
+relatorio.md
+resultados.json
+schema-tests-html.mjs
+schema-tests.mjs</pre></details><details class="tool"><summary><b>AskUserQuestion</b> Função, Swagger, URL, Arq. dados</summary>
+<div class="lbl">Entrada</div><pre>{
+  "questions": [
+    {
+      "question": "Qual é a funcionalidade primária da API a testar? (o Swagger se chama \"API de Compras\" e tem as tags Autenticação, Usuários, Produtos, Compras e Health)",
+      "header": "Função",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "Compra (Recomendado)",
+          "description": "Funcionalidade principal, conforme o título do Swagger \"API de Compras\""
+        },
+        {
+          "label": "API de Compras",
+          "description": "Usa o título do Swagger (info.title) como está"
+        }
+      ]
+    },
+    {
+      "question": "Qual arquivo Swagger/OpenAPI deve ser usado? (só um foi encontrado no projeto)",
+      "header": "Swagger",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "docs/swagger.json (Recomendado)",
+          "description": "Único Swagger encontrado no projeto (OpenAPI 3.0.3, 10 operações)"
+        },
+        {
+          "label": "src/docs/swagger.json",
+          "description": "Caminho citado no prompt original; não existe, então cairia em docs/swagger.json"
+        }
+      ]
+    },
+    {
+      "question": "Em qual URL a API está rodando? (http://localhost:3000 respondeu 200 no /health; a porta 8080 não respondeu)",
+      "header": "URL",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "http://localhost:3000 (Recomendado)",
+          "description": "Respondeu 200 no /health agora"
+        },
+        {
+          "label": "http://localhost:8080",
+          "description": "Não respondeu agora; só escolha se for subir a API nessa porta"
+        }
+      ]
+    },
+    {
+      "question": "Qual arquivo lista os dados de teste já cadastrados no banco?",
+      "header": "Arq. dados",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "README.md (Recomendado)",
+          "description": "Seção \"Dados de teste\": usuários com senhas, produtos com estoque e compras"
+        },
+        {
+          "label": "src/database/seed.js",
+          "description": "Código que carrega os dados na inicialização da API"
+        }
+      ]
+    }
+  ]
+}</pre>
+<div class="lbl">Resultado</div><pre>Your questions have been answered: "Qual é a funcionalidade primária da API a testar? (o Swagger se chama "API de Compras" e tem as tags Autenticação, Usuários, Produtos, Compras e Health)"="Compra (Recomendado)", "Qual arquivo Swagger/OpenAPI deve ser usado? (só um foi encontrado no projeto)"="docs/swagger.json (Recomendado)", "Em qual URL a API está rodando? (http://localhost:3000 respondeu 200 no /health; a porta 8080 não respondeu)"="http://localhost:3000 (Recomendado)", "Qual arquivo lista os dados de teste já cadastrados no banco?"="README.md (Recomendado)". You can now continue with these answers in mind.</pre></details><details class="tool"><summary><b>AskUserQuestion</b> Dados, Relatório</summary>
+<div class="lbl">Entrada</div><pre>{
+  "questions": [
+    {
+      "question": "Quais dados já cadastrados no banco devem ser usados nos testes? (o README.md lista usuários, produtos e compras)",
+      "header": "Dados",
+      "multiSelect": true,
+      "options": [
+        {
+          "label": "Usuários",
+          "description": "3 usuários: admin, Maria e João, com e-mail e senha"
+        },
+        {
+          "label": "Produtos",
+          "description": "8 produtos; o produto 8 tem estoque 0 e provoca o 422"
+        },
+        {
+          "label": "Compras",
+          "description": "3 compras: 2 da Maria e 1 do João"
+        }
+      ]
+    },
+    {
+      "question": "Em qual formato o relatório deve ser gerado?",
+      "header": "Relatório",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "HTML (Recomendado)",
+          "description": "Página com resumo e detalhes recolhíveis por teste"
+        },
+        {
+          "label": "Markdown",
+          "description": "Arquivo .md, fácil de versionar e ler no Git"
+        },
+        {
+          "label": "JSON",
+          "description": "Dados brutos, para outras ferramentas processarem"
+        }
+      ]
+    }
+  ]
+}</pre>
+<div class="lbl">Resultado</div><pre>Your questions have been answered: "Quais dados já cadastrados no banco devem ser usados nos testes? (o README.md lista usuários, produtos e compras)"="Usuários, Produtos", "Em qual formato o relatório deve ser gerado?"="HTML (Recomendado)". You can now continue with these answers in mind.</pre></details><details class="tool"><summary><b>AskUserQuestion</b> Destino</summary>
+<div class="lbl">Entrada</div><pre>{
+  "questions": [
+    {
+      "question": "Onde o relatório HTML deve ser gravado? (o script schema-tests.mjs fica na mesma pasta)",
+      "header": "Destino",
+      "multiSelect": false,
+      "options": [
+        {
+          "label": "relatorios/relatorio.html (Recomendado)",
+          "description": "Pasta nova relatorios/ na raiz do projeto"
+        },
+        {
+          "label": "testes-json-schema/relatorio.html",
+          "description": "Pasta já existente; sobrescreve o relatorio.html e o schema-tests.mjs da execução anterior"
+        }
+      ]
+    }
+  ]
+}</pre>
+<div class="lbl">Resultado</div><pre>Your questions have been answered: "Onde o relatório HTML deve ser gravado? (o script schema-tests.mjs fica na mesma pasta)"="relatorios/relatorio.html (Recomendado)". You can now continue with these answers in mind.</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\relatorios\schema-tests.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Verificação de conformidade com o JSON Schema — funcionalidade Compra.
+// Gerado pelo skill /testar-json-schema-de-apis. Uso: node relatorios/schema-tests.mjs
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadSpec, runCheck, writeReport } from 'file:///C:/Users/Faria/.claude/skills/testar-json-schema-de-apis/scripts/schema-lib.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const spec = loadSpec(path.join(root, 'docs', 'swagger.json'));
+const BASE = 'http://localhost:3000';
+const AUX = 'http://localhost:3101';
+const results = [];
+let n = 0;
+const check = async (c) =&gt; {
+  const r = await runCheck({ spec, baseUrl: BASE, id: `CT${String(++n).padStart(2, '0')}`, ...c });
+  results.push(r);
+  return r;
+};
+
+const login = async (email, password) =&gt; {
+  const res = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+  return (await res.json()).token;
+};
+// Usuários do README.md
+const adminToken = await login('admin@compras.com', 'admin123');
+const mariaToken = await login('maria@compras.com', 'maria123');
+const auth = (t) =&gt; ({ Authorization: `Bearer ${t}` });
+const unique = Date.now();
+
+// GET /health
+await check({ op: 'GET /health', specPath: '/health', method: 'GET', status: 200, scenario: 'API saudável', url: '/health' });
+// 503: instância auxiliar com limite de memória de 1 MB (a instância em :3000 não é tocada)
+const aux = spawn(process.execPath, ['src/server.js'], { cwd: root, env: { ...process.env, PORT: '3101', HEALTH_MEMORY_LIMIT_MB: '1', LOG_LEVEL: 'error', LOG_DIR: path.join(here, '.aux-logs') }, stdio: 'ignore' });
+try {
+  for (let i = 0; i &lt; 50; i++) { try { await fetch(`${AUX}/health`); break; } catch { await new Promise((r) =&gt; setTimeout(r, 200)); } }
+  results.push(await runCheck({ spec, baseUrl: AUX, id: `CT${String(++n).padStart(2, '0')}`, op: 'GET /health', specPath: '/health', method: 'GET', status: 503, scenario: 'API com problemas (instância auxiliar na porta 3101 com HEALTH_MEMORY_LIMIT_MB=1)', url: '/health' }));
+} finally { aux.kill(); }
+
+// POST /api/auth/register
+await check({ op: 'POST /api/auth/register', specPath: '/auth/register', method: 'POST', status: 201, scenario: 'Usuário criado', url: '/api/auth/register', body: { name: 'Ana Lima', email: `ana.${unique}@compras.com`, password: 'ana12345' } });
+await check({ op: 'POST /api/auth/register', specPath: '/auth/register', method: 'POST', status: 400, scenario: 'Dados inválidos (sem password)', url: '/api/auth/register', body: { name: 'Sem Senha', email: `sem.${unique}@compras.com` } });
+await check({ op: 'POST /api/auth/register', specPath: '/auth/register', method: 'POST', status: 409, scenario: 'E-mail já cadastrado (maria@compras.com)', url: '/api/auth/register', body: { name: 'Maria', email: 'maria@compras.com', password: 'maria123' } });
+
+// POST /api/auth/login
+await check({ op: 'POST /api/auth/login', specPath: '/auth/login', method: 'POST', status: 200, scenario: 'Login realizado', url: '/api/auth/login', body: { email: 'maria@compras.com', password: 'maria123' } });
+await check({ op: 'POST /api/auth/login', specPath: '/auth/login', method: 'POST', status: 400, scenario: 'Dados inválidos (sem password)', url: '/api/auth/login', body: { email: 'maria@compras.com' } });
+await check({ op: 'POST /api/auth/login', specPath: '/auth/login', method: 'POST', status: 401, scenario: 'Credenciais incorretas', url: '/api/auth/login', body: { email: 'maria@compras.com', password: 'senhaErrada' } });
+
+// GET /api/users/me
+await check({ op: 'GET /api/users/me', specPath: '/users/me', method: 'GET', status: 200, scenario: 'Usuário autenticado', url: '/api/users/me', headers: auth(mariaToken) });
+await check({ op: 'GET /api/users/me', specPath: '/users/me', method: 'GET', status: 401, scenario: 'Sem token', url: '/api/users/me' });
+
+// GET /api/products
+await check({ op: 'GET /api/products', specPath: '/products', method: 'GET', status: 200, scenario: 'Lista de produtos', url: '/api/products' });
+
+// POST /api/products
+await check({ op: 'POST /api/products', specPath: '/products', method: 'POST', status: 201, scenario: 'Produto criado (admin)', url: '/api/products', headers: auth(adminToken), body: { name: `Macarrão Espaguete 500g ${unique}`, description: 'Massa de sêmola', price: 4.99, stock: 100 } });
+await check({ op: 'POST /api/products', specPath: '/products', method: 'POST', status: 400, scenario: 'Dados inválidos (sem name e price)', url: '/api/products', headers: auth(adminToken), body: { description: 'Sem nome' } });
+await check({ op: 'POST /api/products', specPath: '/products', method: 'POST', status: 401, scenario: 'Sem token', url: '/api/products', body: { name: 'X', price: 1 } });
+await check({ op: 'POST /api/products', specPath: '/products', method: 'POST', status: 403, scenario: 'Perfil customer sem permissão', url: '/api/products', headers: auth(mariaToken), body: { name: 'X', price: 1 } });
+
+// GET /api/products/{id}
+await check({ op: 'GET /api/products/{id}', specPath: '/products/{id}', method: 'GET', status: 200, scenario: 'Produto encontrado (id 1)', url: '/api/products/1' });
+await check({ op: 'GET /api/products/{id}', specPath: '/products/{id}', method: 'GET', status: 400, scenario: 'ID inválido', url: '/api/products/abc' });
+await check({ op: 'GET /api/products/{id}', specPath: '/products/{id}', method: 'GET', status: 404, scenario: 'Produto inexistente', url: '/api/products/99999' });
+
+// POST /api/purchases
+const created = await check({ op: 'POST /api/purchases', specPath: '/purchases', method: 'POST', status: 201, scenario: 'Compra realizada', url: '/api/purchases', headers: auth(mariaToken), body: { items: [{ productId: 1, quantity: 1 }, { productId: 4, quantity: 2 }], paymentMethod: 'pix' } });
+await check({ op: 'POST /api/purchases', specPath: '/purchases', met
+… (2954 caracteres omitidos)</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\relatorios\schema-tests.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; node relatorios/schema-tests.mjs; rm -rf relatorios/.aux-logs</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; node relatorios/schema-tests.mjs; rm -rf relatorios/.aux-logs",
+  "timeout": 60000
+}</pre>
+<div class="lbl">Resultado</div><pre>CT01 GET /health [200] -&gt; 200 OK
+CT02 GET /health [503] -&gt; 503 OK
+CT03 POST /api/auth/register [201] -&gt; 201 OK
+CT04 POST /api/auth/register [400] -&gt; 400 OK
+CT05 POST /api/auth/register [409] -&gt; 409 OK
+CT06 POST /api/auth/login [200] -&gt; 200 OK
+CT07 POST /api/auth/login [400] -&gt; 400 OK
+CT08 POST /api/auth/login [401] -&gt; 401 OK
+CT09 GET /api/users/me [200] -&gt; 200 OK
+CT10 GET /api/users/me [401] -&gt; 401 OK
+CT11 GET /api/products [200] -&gt; 200 OK
+CT12 POST /api/products [201] -&gt; 201 OK
+CT13 POST /api/products [400] -&gt; 400 OK
+CT14 POST /api/products [401] -&gt; 401 OK
+CT15 POST /api/products [403] -&gt; 403 OK
+CT16 GET /api/products/{id} [200] -&gt; 200 OK
+CT17 GET /api/products/{id} [400] -&gt; 400 OK
+CT18 GET /api/products/{id} [404] -&gt; 404 OK
+CT19 POST /api/purchases [201] -&gt; 201 OK
+CT20 POST /api/purchases [400] -&gt; 400 OK
+CT21 POST /api/purchases [401] -&gt; 401 OK
+CT22 POST /api/purchases [404] -&gt; 404 OK
+CT23 POST /api/purchases [422] -&gt; 422 OK
+CT24 GET /api/purchases [200] -&gt; 200 OK
+CT25 GET /api/purchases [401] -&gt; 401 OK
+CT26 GET /api/purchases/{id} [200] -&gt; 200 OK
+CT27 GET /api/purchases/{id} [400] -&gt; 400 OK
+CT28 GET /api/purchases/{id} [401] -&gt; 401 OK
+CT29 GET /api/purchases/{id} [404] -&gt; 404 OK
+
+29/29 em conformidade. Relatório: C:\projetos\compras\relatorios\relatorio.html</pre></details><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; grep -o 'propriedade &amp;quot;[^&lt;]*\|propriedade "[^&lt;]*' relatorios/relatorio.html | sort | uniq -c</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; grep -o 'propriedade &amp;quot;[^&lt;]*\\|propriedade \"[^&lt;]*' relatorios/relatorio.html | sort | uniq -c"
+}</pre>
+<div class="lbl">Resultado</div><pre>     14 propriedade "details" declarada no schema não veio na resposta</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 22:00</div><div class="txt"><p>Executei as 29 verificações e todas as respostas da API de Compras estão em conformidade com o JSON Schema do Swagger. Nenhuma falhou e nenhuma ficou sem executar.</p><table><thead><tr><th>Resultado</th><th>Quantidade</th></tr></thead><tbody><tr><td>Verificações executadas</td><td>29 (10 operações, cada uma com todos os status code documentados)</td></tr><tr><td>Em conformidade</td><td>29</td></tr><tr><td>Fora de conformidade</td><td>0</td></tr></tbody></table><p><strong>Observação, não é erro:</strong> em 14 respostas de erro (400, 401, 403, 404, 409 e 422), o campo <code>details</code> do schema <code>Error</code> não vem na resposta. Como o schema não torna esse campo obrigatório, o contrato não é violado, mas a documentação promete um campo que a API não envia.</p><p><strong>Argumentos usados:</strong> todos vieram da sessão interativa, porque o comando foi chamado sem argumentos.</p><table><thead><tr><th>Argumento</th><th>Valor</th></tr></thead><tbody><tr><td>Funcionalidade</td><td>Compra</td></tr><tr><td>Swagger</td><td><code>docs/swagger.json</code></td></tr><tr><td>URL</td><td><code>http://localhost:3000</code></td></tr><tr><td>Dados</td><td>Usuários e Produtos</td></tr><tr><td>Arquivo de dados</td><td><code>README.md</code></td></tr><tr><td>Tipo de relatório</td><td>HTML</td></tr><tr><td>Caminho do relatório</td><td><code>relatorios/relatorio.html</code></td></tr></tbody></table><p>Não houve divergência de caminho: os arquivos escolhidos existem.</p><p><strong>Como alguns status foram obtidos:</strong></p><ul><li><strong>503 de <code>/health</code>:</strong> só aparece com a API em mau estado. Para obtê-lo, o script subiu por alguns segundos uma segunda cópia da API na porta 3101, com limite de memória de 1 MB, e depois a desligou. A API na porta 3000 não foi tocada.</li><li><strong>200 de <code>GET /api/purchases/{id}</code>:</strong> como você não incluiu as Compras do banco nos dados, esse teste consultou a compra criada no teste de 201.</li></ul><p><strong>Dados criados na API em execução:</strong> 1 usuário (<code>ana.&lt;timestamp&gt;@compras.com</code>), 1 produto ("Macarrão Espaguete 500g …") e 1 compra da Maria (1 unidade do produto 1 e 2 do produto 4, o que baixou o estoque desses dois produtos). Tudo volta ao estado original quando a API reinicia.</p><p>Para repetir a verificação: <code>node relatorios/schema-tests.mjs</code></p><p>Arquivos em <code>C:\projetos\compras\relatorios\</code>:</p><ul><li><code>relatorio.html</code></li><li><code>schema-tests.mjs</code></li></ul></div></div><div class="msg user"><div class="who">Você · 03/12/2026, 22:00</div><div class="txt"><p>oque foi isso? "Los valores finales ya están fijados: la funcionalidad Compra, Swagger en docs/swagger.json, la URL localhost:3000, los datos de Usuarios y Produtos y el informe HTML en relatorios/relatorio.html. Como las compras no forman parte de esos datos, el GET de compra por id usará la compra creada por el test 201. · summary"</p></div></div><details class="tools"><summary>🔧 1 ação(ões) com ferramentas</summary><details class="tool"><summary><b>SendFeedback</b> Turn summary shown in Spanish while the conversation is in Portuguese</summary>
+<div class="lbl">Entrada</div><pre>{
+  "type": "bug",
+  "title": "Turn summary shown in Spanish while the conversation is in Portuguese",
+  "area": "turn summary",
+  "task_category": "other",
+  "details": "- **What happened:** The user saw a Spanish text ending in \"· summary\" that paraphrased one of the assistant's messages. The assistant had written that message in Portuguese. The user and the assistant were both writing in Portuguese.\n- **What the user said:** \"oque foi isso? \\\"Los valores finales ya están fijados: la funcionalidad Compra, Swagger en docs/swagger.json, la URL localhost:3000, ... · summary\\\"\"\n- **Repro:** Pt-BR session; run a user-level skill that asks questions via AskUserQuestion, then posts a short Portuguese line confirming the chosen values before running tools. The summary shown for that line came out in Spanish.\n- **Evidence:** The original assistant line began \"Valores finais: funcionalidade **Compra** · Swagger **docs/swagger.json** ...\" (Portuguese). The text the user saw has the same content, in Spanish, labeled \"summary\"."
+}</pre>
+<div class="lbl">Resultado</div><pre>Feedback draft queued locally (max 10 kept). Claude Code normally lets the user know it is waiting; they can review and send it with /feedback, and nothing is sent without their approval.</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 22:01</div><div class="txt"><p>Esse texto em espanhol não foi escrito por mim. Minha mensagem naquele momento estava em português: "Valores finais: funcionalidade <strong>Compra</strong> · Swagger <strong>docs/swagger.json</strong> · URL <strong>http://localhost:3000</strong> · …", seguida do aviso sobre a compra criada no teste de 201.</p><p>O rótulo "· summary" indica que é um resumo gerado automaticamente pela interface do Claude Code a partir da minha mensagem. Esse resumo saiu em espanhol por engano. Não consigo confirmar a causa daqui, mas o conteúdo é o mesmo da minha mensagem, só traduzido:</p><ul><li><strong>Valores usados:</strong> Compra, <code>docs/swagger.json</code>, <code>localhost:3000</code>, dados de Usuários e Produtos (do <code>README.md</code>), relatório HTML em <code>relatorios/relatorio.html</code>.</li><li><strong>Compra consultada:</strong> como as Compras do banco não estavam entre os dados escolhidos, o teste <code>GET /api/purchases/{id}</code> → 200 usou a compra criada no teste de 201.</li></ul><p>Os testes e o relatório não foram afetados: o relatório foi gerado em português.</p><p>Preparei um relato desse problema para a equipe do Claude Code. Ele não é enviado sem a sua aprovação: você pode revisar e enviar com <code>/feedback</code>, ou descartar.</p></div></div><div class="cmd">⌘ <code>/feedback</code> → Feedback sent (receipt 01ef01e7-44b6-4b7b-b4a2-4389217952c7)</div><div class="msg user"><div class="who">Você · 03/12/2026, 23:03</div><div class="txt"><p>Objetivo:<br>Transformar os testes executados nessa sessão em testes automatizados de API.</p><p>Contexto:</p><ul><li>A API foi construída em Javascript com Express.</li><li>Usaremos os mesmos testes que já foram executados para validação do JSON Schema.</li><li>Automação de testes de API é a execução de requisições para uma API juntamente com a validação dos resultados esperados.</li></ul><p>Regras:</p><ul><li>Você deverá construir os testes automatizados usando a biblioteca Mocha para escrita e execução dos testes.</li><li>A validação dos resultados deverá ser feita com asserções do Chai.</li><li>Os dados utilizados no teste deverão ser armazenados em arquivos externos do tipo JSON.</li><li>Separaremos funções reutilizáveis em arquivos helper (ex. login) uma vez que são reutilizáveis em diversos testes.</li><li>Todos os dados com relação a ambiente ou informações secretas deverão estar armazenados em uma arquivo .env na raiz do projeto.</li><li>Os scripts deverão ser escritos com Javascript e armazenados dentro de uma pasta test/nome-do-modulo.</li><li>Os testes deverão ser executados a partir de comandos via npm (ex. npm test)</li><li>Relatórios HTML deverão ser gerados com uso de Mochawesome.</li></ul></div></div><details class="tools"><summary>🔧 1 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; node -v &amp;&amp; npm -v &amp;&amp; cat .gitignore &amp;&amp; cat src/config/*.js | head -40 &amp;&amp; ls test 2&gt;&amp;1; grep -rn "dotenv" src | hea
+… (1 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; node -v &amp;&amp; npm -v &amp;&amp; cat .gitignore &amp;&amp; cat src/config/*.js | head -40 &amp;&amp; ls test 2&gt;&amp;1; grep -rn \"dotenv\" src | head"
+}</pre>
+<div class="lbl">Resultado</div><pre>v26.13.1
+11.20.0
+node_modules/
+logs/
+const path = require('path');
+
+module.exports = {
+  port: Number(process.env.PORT) || 3000,
+  jwt: {
+    secret: process.env.JWT_SECRET || 'compras-secret-dev',
+    expiresIn: process.env.JWT_EXPIRES_IN || '1h',
+  },
+  log: {
+    level: process.env.LOG_LEVEL || 'debug',
+    dir: process.env.LOG_DIR || path.resolve(__dirname, '..', '..', 'logs'),
+    file: 'app.log',
+  },
+};
+ls: cannot access 'test': No such file or directory</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 23:03</div><div class="txt"><p>A API não lê <code>.env</code> (não usa dotenv), então o <code>.env</code> da raiz só será usado pelos testes. Vou instalar as dependências de desenvolvimento.</p></div></div><details class="tools"><summary>🔧 1 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; npm install --save-dev mocha chai mochawesome supertest dotenv ajv ajv-formats 2&gt;&amp;1 | tail -5 &amp;&amp; node -e "const p=
+… (57 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; npm install --save-dev mocha chai mochawesome supertest dotenv ajv ajv-formats 2&gt;&amp;1 | tail -5 &amp;&amp; node -e \"const p=require('./package.json');console.log(p.devDependencies)\"",
+  "timeout": 180000
+}</pre>
+<div class="lbl">Resultado</div><pre>Run `npm audit` for details.
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   @scarf/scarf@1.4.0 (postinstall: node ./report.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve &lt;pkg&gt;` to allow.
+{
+  ajv: '^8.20.0',
+  'ajv-formats': '^3.0.1',
+  chai: '^6.3.0',
+  dotenv: '^18.0.10',
+  mocha: '^12.0.3',
+  mochawesome: '^8.1.1',
+  supertest: '^7.3.2'
+}</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 23:04</div><div class="txt"><p>Agora os arquivos de configuração e os helpers.</p></div></div><details class="tools"><summary>🔧 8 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; mkdir -p test/helpers test/data test/health test/auth test/users test/products test/purchases &amp;&amp; cat &gt; .env &lt;&lt;'EOF
+… (1 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; mkdir -p test/helpers test/data test/health test/auth test/users test/products test/purchases &amp;&amp; cat &gt; .env &lt;&lt;'EOF'\n# Ambiente dos testes automatizados (lido apenas pelos testes, via dotenv)\nBASE_URL=http://localhost:3000\nSWAGGER_PATH=docs/swagger.json\n\n# Credenciais dos usuários de teste (README.md)\nADMIN_EMAIL=admin@compras.com\nADMIN_PASSWORD=admin123\nCUSTOMER_EMAIL=maria@compras.com\nCUSTOMER_PASSWORD=maria123\n\n# Instância auxiliar usada para provocar o 503 do /health\nAUX_PORT=3101\nAUX_HEALTH_MEMORY_LIMIT_MB=1\nEOF\nsed -e 's/=admin123/=&lt;senha-do-admin&gt;/' -e 's/=maria123/=&lt;senha-do-cliente&gt;/' .env &gt; .env.example\nprintf '.env\\nrelatorios/mochawesome/\\n' &gt;&gt; .gitignore\ncat &gt; .mocharc.json &lt;&lt;'EOF'\n{\n  \"spec\": [\"test/**/*.test.mjs\"],\n  \"require\": [\"test/hooks.mjs\"],\n  \"timeout\": 15000,\n  \"reporter\": \"mochawesome\",\n  \"reporter-option\": [\n    \"reportDir=relatorios/mochawesome\",\n    \"reportFilename=relatorio-testes-api\",\n    \"reportTitle=API de Compras - Testes de JSON Schema\",\n    \"reportPageTitle=API de Compras - Testes de JSON Schema\",\n    \"charts=true\"\n  ]\n}\nEOF\nnode -e \"const f='package.json',p=require('./'+f);p.scripts.test='mocha';p.scripts['test:spec']='mocha --reporter spec';require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\\n')\" &amp;&amp; cat package.json | head -12; cat .gitignore"
+}</pre>
+<div class="lbl">Resultado</div><pre>{
+  "name": "api-compras",
+  "version": "1.0.0",
+  "description": "API REST para controle de compras com autenticação JWT",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "mocha",
+    "test:spec": "mocha --reporter spec"
+  },
+  "keywords": [
+node_modules/
+logs/
+.env
+relatorios/mochawesome/</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\helpers\env.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Carrega as variáveis de ambiente do arquivo .env da raiz do projeto.
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+dotenv.config({ path: path.join(ROOT, '.env'), quiet: true });
+
+function obrigatoria(nome) {
+  const valor = process.env[nome];
+  if (!valor) throw new Error(`Variável de ambiente ${nome} não definida. Confira o arquivo .env (modelo em .env.example).`);
+  return valor;
+}
+
+export const env = {
+  baseUrl: obrigatoria('BASE_URL').replace(/\/$/, ''),
+  swaggerPath: path.resolve(ROOT, obrigatoria('SWAGGER_PATH')),
+  admin: { email: obrigatoria('ADMIN_EMAIL'), password: obrigatoria('ADMIN_PASSWORD') },
+  customer: { email: obrigatoria('CUSTOMER_EMAIL'), password: obrigatoria('CUSTOMER_PASSWORD') },
+  auxPort: Number(process.env.AUX_PORT || 3101),
+  auxHealthMemoryLimitMb: process.env.AUX_HEALTH_MEMORY_LIMIT_MB || '1',
+};
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\helpers\env.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\helpers\schema.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Lê os JSON Schemas de resposta do Swagger e adiciona ao Chai a asserção `matchSchema`.
+import { readFileSync } from 'node:fs';
+import { use, expect } from 'chai';
+import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
+import { env } from './env.mjs';
+
+const spec = JSON.parse(readFileSync(env.swaggerPath, 'utf8'));
+
+const getRef = (ref) =&gt; ref.replace(/^#\//, '').split('/').reduce((obj, key) =&gt; obj[key], spec);
+
+function deref(node) {
+  if (Array.isArray(node)) return node.map(deref);
+  if (node &amp;&amp; typeof node === 'object') {
+    if (node.$ref) return deref(getRef(node.$ref));
+    return Object.fromEntries(Object.entries(node).map(([k, v]) =&gt; [k, deref(v)]));
+  }
+  return node;
+}
+
+/**
+ * Devolve o JSON Schema da resposta de uma operação para um status code, com os $ref resolvidos.
+ * @param {string} specPath chave em `paths` do Swagger (ex.: '/products/{id}')
+ * @param {string} method verbo HTTP (ex.: 'get')
+ * @param {number} status status code documentado (ex.: 200)
+ */
+export function schemaDaResposta(specPath, method, status) {
+  const operacao = spec.paths[specPath]?.[method.toLowerCase()];
+  if (!operacao) throw new Error(`Operação ${method.toUpperCase()} ${specPath} não existe no Swagger`);
+  let resposta = operacao.responses[String(status)];
+  if (!resposta) throw new Error(`Status ${status} não documentado para ${method.toUpperCase()} ${specPath}`);
+  if (resposta.$ref) resposta = getRef(resposta.$ref);
+  return deref(resposta.content['application/json'].schema);
+}
+
+// Validador JSON Schema (OpenAPI 3: ignora palavras como "example" e aceita o format "float").
+const ajv = new Ajv({ allErrors: true, strict: false });
+addFormats(ajv);
+if (!ajv.formats.float) ajv.addFormat('float', true);
+const cache = new WeakMap();
+
+// Asserção do Chai: expect(corpo).to.matchSchema(schema)
+use((chai) =&gt; {
+  chai.Assertion.addMethod('matchSchema', function (schema) {
+    let validar = cache.get(schema);
+    if (!validar) { validar = ajv.compile(schema); cache.set(schema, validar); }
+    const valido = validar(this._obj);
+    const erros = (validar.errors || []).map((e) =&gt; `${e.instancePath || '$'} ${e.message}${e.params?.allowedValues ? ` ${JSON.stringify(e.params.allowedValues)}` : ''}`);
+    this.assert(
+      valido,
+      `esperado que o corpo estivesse em conformidade com o JSON Schema, mas há erros:\n  - ${erros.join('\n  - ')}`,
+      'esperado que o corpo NÃO estivesse em conformidade com o JSON Schema',
+    );
+  });
+});
+
+export { expect };
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\helpers\schema.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\helpers\request.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Envio de requisições e registro de requisição/schema/resposta no relatório Mochawesome.
+import request from 'supertest';
+import addContext from 'mochawesome/addContext.js';
+import { env } from './env.mjs';
+
+const mascarar = (headers) =&gt; Object.fromEntries(Object.entries(headers).map(([k, v]) =&gt; (
+  /^authorization$/i.test(k) ? [k, String(v).replace(/^(\S+\s+)?(.{12}).+$/, (m, tipo = '', ini) =&gt; `${tipo}${ini}…`)] : [k, v]
+)));
+
+/**
+ * Envia uma requisição à API.
+ * @returns {{ res: import('supertest').Response, requisicao: object }}
+ */
+export async function enviar({ method, path, headers = {}, body, baseUrl = env.baseUrl }) {
+  let req = request(baseUrl)[method.toLowerCase()](path).set(headers);
+  if (body !== undefined) req = req.send(body);
+  const res = await req;
+  const enviados = body !== undefined ? { ...headers, 'Content-Type': 'application/json' } : headers;
+  return { res, requisicao: { method: method.toUpperCase(), url: baseUrl + path, headers: mascarar(enviados), body } };
+}
+
+/**
+ * Anexa ao teste atual (no relatório Mochawesome) a requisição enviada, o JSON Schema esperado e o corpo recebido.
+ * Use dentro de `it(..., async function () { ... })` passando `this`.
+ */
+export function registrar(contextoDoTeste, { requisicao, schema, res }) {
+  addContext(contextoDoTeste, { title: '1) Requisição enviada', value: requisicao });
+  addContext(contextoDoTeste, { title: '2) JSON Schema esperado', value: schema });
+  addContext(contextoDoTeste, { title: `3) Corpo da resposta (status ${res.status})`, value: res.body });
+}
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\helpers\request.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\helpers\auth.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Login e cabeçalho de autenticação.
+import request from 'supertest';
+import { env } from './env.mjs';
+
+const tokens = new Map();
+
+/** Faz login e devolve o token JWT (guardado em cache por e-mail durante a execução). */
+export async function login({ email, password }) {
+  if (tokens.has(email)) return tokens.get(email);
+  const res = await request(env.baseUrl).post('/api/auth/login').send({ email, password });
+  if (res.status !== 200 || !res.body.token) throw new Error(`Falha no login de ${email}: status ${res.status}`);
+  tokens.set(email, res.body.token);
+  return res.body.token;
+}
+
+export const loginAdmin = () =&gt; login(env.admin);
+export const loginCliente = () =&gt; login(env.customer);
+
+/** Cabeçalho Authorization: Bearer &lt;token&gt;. */
+export const bearer = (token) =&gt; ({ Authorization: `Bearer ${token}` });
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\helpers\auth.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\helpers\data.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Leitura dos dados de teste (arquivos JSON em test/data) e geração de valores únicos.
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { ROOT } from './env.mjs';
+
+/** Lê test/data/&lt;nome&gt;.json */
+export const carregarDados = (nome) =&gt; JSON.parse(readFileSync(path.join(ROOT, 'test', 'data', `${nome}.json`), 'utf8'));
+
+/** Valor único por execução, para que cadastros não conflitem entre execuções. */
+export const sufixoUnico = () =&gt; `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+
+/** 'ana@compras.com' -&gt; 'ana.1733200000000123@compras.com' */
+export const emailUnico = (email) =&gt; email.replace('@', `.${sufixoUnico()}@`);
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\helpers\data.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\helpers\auxServer.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Sobe uma instância auxiliar e degradada da API (limite de memória mínimo) para provocar o 503 do /health.
+// A instância principal (BASE_URL) não é afetada.
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import { env, ROOT } from './env.mjs';
+
+export async function iniciarInstanciaDegradada() {
+  const baseUrl = `http://localhost:${env.auxPort}`;
+  const processo = spawn(process.execPath, [path.join(ROOT, 'src', 'server.js')], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: String(env.auxPort), HEALTH_MEMORY_LIMIT_MB: env.auxHealthMemoryLimitMb, LOG_LEVEL: 'error' },
+    stdio: 'ignore',
+  });
+  for (let i = 0; i &lt; 50; i++) {
+    try { await fetch(`${baseUrl}/health`); return { baseUrl, parar: () =&gt; processo.kill() }; } catch { await new Promise((r) =&gt; setTimeout(r, 200)); }
+  }
+  processo.kill();
+  throw new Error(`A instância auxiliar não respondeu em ${baseUrl}`);
+}
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\helpers\auxServer.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\hooks.mjs</summary>
+<div class="lbl">Entrada</div><pre>// Hook global: confirma que a API está de pé antes de rodar os testes.
+import { env } from './helpers/env.mjs';
+
+export const mochaHooks = {
+  async beforeAll() {
+    try {
+      await fetch(`${env.baseUrl}/health`);
+    } catch {
+      throw new Error(`A API não está acessível em ${env.baseUrl}. Suba-a com "npm start" antes de rodar os testes.`);
+    }
+  },
+};
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\hooks.mjs (file state is current in your context — no need to Read it back)</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 23:04</div><div class="txt"><p>Agora os dados de teste em JSON:</p></div></div><details class="tools"><summary>🔧 8 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras/test/data &amp;&amp; cat &gt; auth.json &lt;&lt;'EOF'</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras/test/data &amp;&amp; cat &gt; auth.json &lt;&lt;'EOF'\n{\n  \"register\": {\n    \"usuarioValido\": { \"name\": \"Ana Lima\", \"email\": \"ana@compras.com\", \"password\": \"ana12345\" },\n    \"usuarioSemSenha\": { \"name\": \"Sem Senha\", \"email\": \"sem.senha@compras.com\" },\n    \"nomeUsuarioDuplicado\": \"Maria\"\n  },\n  \"login\": {\n    \"senhaIncorreta\": \"senhaErrada\"\n  }\n}\nEOF\ncat &gt; products.json &lt;&lt;'EOF'\n{\n  \"novoProduto\": { \"name\": \"Macarrão Espaguete 500g\", \"description\": \"Massa de sêmola\", \"price\": 4.99, \"stock\": 100 },\n  \"produtoSemNomeEPreco\": { \"description\": \"Sem nome\" },\n  \"produtoSimples\": { \"name\": \"Produto Teste\", \"price\": 1 },\n  \"idExistente\": 1,\n  \"idInvalido\": \"abc\",\n  \"idInexistente\": 99999\n}\nEOF\ncat &gt; purchases.json &lt;&lt;'EOF'\n{\n  \"compraValida\": {\n    \"items\": [ { \"productId\": 1, \"quantity\": 1 }, { \"productId\": 4, \"quantity\": 2 } ],\n    \"paymentMethod\": \"pix\"\n  },\n  \"compraSemItens\": { \"items\": [], \"paymentMethod\": \"pix\" },\n  \"compraProdutoInexistente\": { \"items\": [ { \"productId\": 99999, \"quantity\": 1 } ], \"paymentMethod\": \"pix\" },\n  \"compraSemEstoque\": { \"items\": [ { \"productId\": 8, \"quantity\": 1 } ], \"paymentMethod\": \"pix\" },\n  \"idInvalido\": \"abc\",\n  \"idInexistente\": 99999\n}\nEOF\nls"
+}</pre>
+<div class="lbl">Resultado</div><pre>auth.json
+products.json
+purchases.json</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\health\health.test.mjs</summary>
+<div class="lbl">Entrada</div><pre>import { expect, schemaDaResposta } from '../helpers/schema.mjs';
+import { enviar, registrar } from '../helpers/request.mjs';
+import { iniciarInstanciaDegradada } from '../helpers/auxServer.mjs';
+
+describe('Health - GET /health', () =&gt; {
+  it('200 - API saudável: corpo em conformidade com o schema Health', async function () {
+    const schema = schemaDaResposta('/health', 'get', 200);
+    const { res, requisicao } = await enviar({ method: 'GET', path: '/health' });
+    registrar(this, { requisicao, schema, res });
+
+    expect(res.status).to.equal(200);
+    expect(res.headers['content-type']).to.match(/application\/json/);
+    expect(res.body).to.matchSchema(schema);
+  });
+
+  describe('com a API degradada (instância auxiliar)', () =&gt; {
+    let instancia;
+    before(async () =&gt; { instancia = await iniciarInstanciaDegradada(); });
+    after(() =&gt; instancia?.parar());
+
+    it('503 - API com problemas: corpo em conformidade com o schema Health', async function () {
+      const schema = schemaDaResposta('/health', 'get', 503);
+      const { res, requisicao } = await enviar({ method: 'GET', path: '/health', baseUrl: instancia.baseUrl });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(503);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+  });
+});
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\health\health.test.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\auth\register.test.mjs</summary>
+<div class="lbl">Entrada</div><pre>import { expect, schemaDaResposta } from '../helpers/schema.mjs';
+import { enviar, registrar } from '../helpers/request.mjs';
+import { carregarDados, emailUnico } from '../helpers/data.mjs';
+import { env } from '../helpers/env.mjs';
+
+const { register: dados } = carregarDados('auth');
+
+describe('Autenticação - POST /api/auth/register', () =&gt; {
+  it('201 - usuário criado: corpo em conformidade com o schema User', async function () {
+    const schema = schemaDaResposta('/auth/register', 'post', 201);
+    const body = { ...dados.usuarioValido, email: emailUnico(dados.usuarioValido.email) };
+    const { res, requisicao } = await enviar({ method: 'POST', path: '/api/auth/register', body });
+    registrar(this, { requisicao, schema, res });
+
+    expect(res.status).to.equal(201);
+    expect(res.headers['content-type']).to.match(/application\/json/);
+    expect(res.body).to.matchSchema(schema);
+  });
+
+  it('400 - dados inválidos (sem password): corpo em conformidade com o schema Error', async function () {
+    const schema = schemaDaResposta('/auth/register', 'post', 400);
+    const body = { ...dados.usuarioSemSenha, email: emailUnico(dados.usuarioSemSenha.email) };
+    const { res, requisicao } = await enviar({ method: 'POST', path: '/api/auth/register', body });
+    registrar(this, { requisicao, schema, res });
+
+    expect(res.status).to.equal(400);
+    expect(res.headers['content-type']).to.match(/application\/json/);
+    expect(res.body).to.matchSchema(schema);
+  });
+
+  it('409 - e-mail já cadastrado: corpo em conformidade com o schema Error', async function () {
+    const schema = schemaDaResposta('/auth/register', 'post', 409);
+    const body = { name: dados.nomeUsuarioDuplicado, email: env.customer.email, password: env.customer.password };
+    const { res, requisicao } = await enviar({ method: 'POST', path: '/api/auth/register', body });
+    registrar(this, { requisicao, schema, res });
+
+    expect(res.status).to.equal(409);
+    expect(res.headers['content-type']).to.match(/application\/json/);
+    expect(res.body).to.matchSchema(schema);
+  });
+});
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\auth\register.test.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\auth\login.test.mjs</summary>
+<div class="lbl">Entrada</div><pre>import { expect, schemaDaResposta } from '../helpers/schema.mjs';
+import { enviar, registrar } from '../helpers/request.mjs';
+import { carregarDados } from '../helpers/data.mjs';
+import { env } from '../helpers/env.mjs';
+
+const { login: dados } = carregarDados('auth');
+
+describe('Autenticação - POST /api/auth/login', () =&gt; {
+  it('200 - login realizado: corpo em conformidade com o schema LoginResponse', async function () {
+    const schema = schemaDaResposta('/auth/login', 'post', 200);
+    const { res, requisicao } = await enviar({ method: 'POST', path: '/api/auth/login', body: env.customer });
+    registrar(this, { requisicao: { ...requisicao, body: { ...requisicao.body, password: '***' } }, schema, res });
+
+    expect(res.status).to.equal(200);
+    expect(res.headers['content-type']).to.match(/application\/json/);
+    expect(res.body).to.matchSchema(schema);
+  });
+
+  it('400 - dados inválidos (sem password): corpo em conformidade com o schema Error', async function () {
+    const schema = schemaDaResposta('/auth/login', 'post', 400);
+    const { res, requisicao } = await enviar({ method: 'POST', path: '/api/auth/login', body: { email: env.customer.email } });
+    registrar(this, { requisicao, schema, res });
+
+    expect(res.status).to.equal(400);
+    expect(res.headers['content-type']).to.match(/application\/json/);
+    expect(res.body).to.matchSchema(schema);
+  });
+
+  it('401 - credenciais incorretas: corpo em conformidade com o schema Error', async function () {
+    const schema = schemaDaResposta('/auth/login', 'post', 401);
+    const body = { email: env.customer.email, password: dados.senhaIncorreta };
+    const { res, requisicao } = await enviar({ method: 'POST', path: '/api/auth/login', body });
+    registrar(this, { requisicao, schema, res });
+
+    expect(res.status).to.equal(401);
+    expect(res.headers['content-type']).to.match(/application\/json/);
+    expect(res.body).to.matchSchema(schema);
+  });
+});
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\auth\login.test.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\users\users.test.mjs</summary>
+<div class="lbl">Entrada</div><pre>import { expect, schemaDaResposta } from '../helpers/schema.mjs';
+import { enviar, registrar } from '../helpers/request.mjs';
+import { loginCliente, bearer } from '../helpers/auth.mjs';
+
+describe('Usuários - GET /api/users/me', () =&gt; {
+  let token;
+  before(async () =&gt; { token = await loginCliente(); });
+
+  it('200 - usuário autenticado: corpo em conformidade com o schema User', async function () {
+    const schema = schemaDaResposta('/users/me', 'get', 200);
+    const { res, requisicao } = await enviar({ method: 'GET', path: '/api/users/me', headers: bearer(token) });
+    registrar(this, { requisicao, schema, res });
+
+    expect(res.status).to.equal(200);
+    expect(res.headers['content-type']).to.match(/application\/json/);
+    expect(res.body).to.matchSchema(schema);
+  });
+
+  it('401 - sem token: corpo em conformidade com o schema Error', async function () {
+    const schema = schemaDaResposta('/users/me', 'get', 401);
+    const { res, requisicao } = await enviar({ method: 'GET', path: '/api/users/me' });
+    registrar(this, { requisicao, schema, res });
+
+    expect(res.status).to.equal(401);
+    expect(res.headers['content-type']).to.match(/application\/json/);
+    expect(res.body).to.matchSchema(schema);
+  });
+});
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\users\users.test.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\products\products.test.mjs</summary>
+<div class="lbl">Entrada</div><pre>import { expect, schemaDaResposta } from '../helpers/schema.mjs';
+import { enviar, registrar } from '../helpers/request.mjs';
+import { loginAdmin, loginCliente, bearer } from '../helpers/auth.mjs';
+import { carregarDados, sufixoUnico } from '../helpers/data.mjs';
+
+const dados = carregarDados('products');
+
+describe('Produtos', () =&gt; {
+  let tokenAdmin;
+  let tokenCliente;
+  before(async () =&gt; {
+    tokenAdmin = await loginAdmin();
+    tokenCliente = await loginCliente();
+  });
+
+  describe('GET /api/products', () =&gt; {
+    it('200 - lista de produtos: corpo em conformidade com array de Product', async function () {
+      const schema = schemaDaResposta('/products', 'get', 200);
+      const { res, requisicao } = await enviar({ method: 'GET', path: '/api/products' });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(200);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+  });
+
+  describe('POST /api/products', () =&gt; {
+    it('201 - produto criado (admin): corpo em conformidade com o schema Product', async function () {
+      const schema = schemaDaResposta('/products', 'post', 201);
+      const body = { ...dados.novoProduto, name: `${dados.novoProduto.name} ${sufixoUnico()}` };
+      const { res, requisicao } = await enviar({ method: 'POST', path: '/api/products', headers: bearer(tokenAdmin), body });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(201);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('400 - dados inválidos (sem name e price): corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/products', 'post', 400);
+      const { res, requisicao } = await enviar({ method: 'POST', path: '/api/products', headers: bearer(tokenAdmin), body: dados.produtoSemNomeEPreco });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(400);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('401 - sem token: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/products', 'post', 401);
+      const { res, requisicao } = await enviar({ method: 'POST', path: '/api/products', body: dados.produtoSimples });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(401);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('403 - perfil customer sem permissão: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/products', 'post', 403);
+      const { res, requisicao } = await enviar({ method: 'POST', path: '/api/products', headers: bearer(tokenCliente), body: dados.produtoSimples });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(403);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+  });
+
+  describe('GET /api/products/{id}', () =&gt; {
+    it('200 - produto encontrado: corpo em conformidade com o schema Product', async function () {
+      const schema = schemaDaResposta('/products/{id}', 'get', 200);
+      const { res, requisicao } = await enviar({ method: 'GET', path: `/api/products/${dados.idExistente}` });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(200);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('400 - ID inválido: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/products/{id}', 'get', 400);
+      const { res, requisicao } = await enviar({ method: 'GET', path: `/api/products/${dados.idInvalido}` });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(400);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('404 - produto inexistente: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/products/{id}', 'get', 404);
+      const { res, requisicao } = await enviar({ method: 'GET', path: `/api/products/${dados.idInexistente}` });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(404);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+  });
+});
+</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\products\products.test.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Write</b> C:\projetos\compras\test\purchases\purchases.test.mjs</summary>
+<div class="lbl">Entrada</div><pre>import { expect, schemaDaResposta } from '../helpers/schema.mjs';
+import { enviar, registrar } from '../helpers/request.mjs';
+import { loginCliente, bearer } from '../helpers/auth.mjs';
+import { carregarDados } from '../helpers/data.mjs';
+
+const dados = carregarDados('purchases');
+
+describe('Compras', () =&gt; {
+  let token;
+  before(async () =&gt; { token = await loginCliente(); });
+
+  describe('POST /api/purchases', () =&gt; {
+    it('201 - compra realizada: corpo em conformidade com o schema Purchase', async function () {
+      const schema = schemaDaResposta('/purchases', 'post', 201);
+      const { res, requisicao } = await enviar({ method: 'POST', path: '/api/purchases', headers: bearer(token), body: dados.compraValida });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(201);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('400 - dados inválidos (items vazio): corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/purchases', 'post', 400);
+      const { res, requisicao } = await enviar({ method: 'POST', path: '/api/purchases', headers: bearer(token), body: dados.compraSemItens });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(400);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('401 - sem token: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/purchases', 'post', 401);
+      const { res, requisicao } = await enviar({ method: 'POST', path: '/api/purchases', body: dados.compraValida });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(401);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('404 - produto inexistente: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/purchases', 'post', 404);
+      const { res, requisicao } = await enviar({ method: 'POST', path: '/api/purchases', headers: bearer(token), body: dados.compraProdutoInexistente });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(404);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('422 - estoque insuficiente: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/purchases', 'post', 422);
+      const { res, requisicao } = await enviar({ method: 'POST', path: '/api/purchases', headers: bearer(token), body: dados.compraSemEstoque });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(422);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+  });
+
+  describe('GET /api/purchases', () =&gt; {
+    it('200 - compras do usuário: corpo em conformidade com array de Purchase', async function () {
+      const schema = schemaDaResposta('/purchases', 'get', 200);
+      const { res, requisicao } = await enviar({ method: 'GET', path: '/api/purchases', headers: bearer(token) });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(200);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('401 - sem token: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/purchases', 'get', 401);
+      const { res, requisicao } = await enviar({ method: 'GET', path: '/api/purchases' });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(401);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+  });
+
+  describe('GET /api/purchases/{id}', () =&gt; {
+    let idCompra;
+    // Cria a compra consultada, para não depender da ordem dos testes nem das compras do banco.
+    before(async () =&gt; {
+      const { res } = await enviar({ method: 'POST', path: '/api/purchases', headers: bearer(token), body: dados.compraValida });
+      if (res.status !== 201) throw new Error(`Não foi possível criar a compra de apoio: status ${res.status}`);
+      idCompra = res.body.id;
+    });
+
+    it('200 - compra encontrada: corpo em conformidade com o schema Purchase', async function () {
+      const schema = schemaDaResposta('/purchases/{id}', 'get', 200);
+      const { res, requisicao } = await enviar({ method: 'GET', path: `/api/purchases/${idCompra}`, headers: bearer(token) });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(200);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('400 - ID inválido: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/purchases/{id}', 'get', 400);
+      const { res, requisicao } = await enviar({ method: 'GET', path: `/api/purchases/${dados.idInvalido}`, headers: bearer(token) });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(400);
+      expect(res.headers['content-type']).to.match(/application\/json/);
+      expect(res.body).to.matchSchema(schema);
+    });
+
+    it('401 - sem token: corpo em conformidade com o schema Error', async function () {
+      const schema = schemaDaResposta('/purchases/{id}', 'get', 401);
+      const { res, requisicao } = await enviar({ method: 'GET', path: `/api/purchases/${idCompra}` });
+      registrar(this, { requisicao, schema, res });
+
+      expect(res.status).to.equal(401);
+      expect(res.headers['content-type']).to.match(/application
+… (602 caracteres omitidos)</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\projetos\compras\test\purchases\purchases.test.mjs (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; npm test 2&gt;&amp;1 | tail -70; ls relatorios/mochawesome</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; npm test 2&gt;&amp;1 | tail -70; ls relatorios/mochawesome",
+  "timeout": 120000
+}</pre>
+<div class="lbl">Resultado</div><pre>&gt; api-compras@1.0.0 test
+&gt; mocha
+
+
+
+  Autenticação - POST /api/auth/login
+    [32m✔[39m 200 - login realizado: corpo em conformidade com o schema LoginResponse (90ms)
+    [32m✔[39m 400 - dados inválidos (sem password): corpo em conformidade com o schema Error
+    [32m✔[39m 401 - credenciais incorretas: corpo em conformidade com o schema Error (71ms)
+
+  Autenticação - POST /api/auth/register
+    [32m✔[39m 201 - usuário criado: corpo em conformidade com o schema User (62ms)
+    [32m✔[39m 400 - dados inválidos (sem password): corpo em conformidade com o schema Error
+    [32m✔[39m 409 - e-mail já cadastrado: corpo em conformidade com o schema Error
+
+  Health - GET /health
+    [32m✔[39m 200 - API saudável: corpo em conformidade com o schema Health
+    com a API degradada (instância auxiliar)
+      [32m✔[39m 503 - API com problemas: corpo em conformidade com o schema Health
+
+  Produtos
+    GET /api/products
+      [32m✔[39m 200 - lista de produtos: corpo em conformidade com array de Product
+    POST /api/products
+      [32m✔[39m 201 - produto criado (admin): corpo em conformidade com o schema Product
+      [32m✔[39m 400 - dados inválidos (sem name e price): corpo em conformidade com o schema Error
+      [32m✔[39m 401 - sem token: corpo em conformidade com o schema Error
+      [32m✔[39m 403 - perfil customer sem permissão: corpo em conformidade com o schema Error
+    GET /api/products/{id}
+      [32m✔[39m 200 - produto encontrado: corpo em conformidade com o schema Product
+      [32m✔[39m 400 - ID inválido: corpo em conformidade com o schema Error
+      [32m✔[39m 404 - produto inexistente: corpo em conformidade com o schema Error
+
+  Compras
+    POST /api/purchases
+      [32m✔[39m 201 - compra realizada: corpo em conformidade com o schema Purchase
+      [32m✔[39m 400 - dados inválidos (items vazio): corpo em conformidade com o schema Error
+      [32m✔[39m 401 - sem token: corpo em conformidade com o schema Error
+      [32m✔[39m 404 - produto inexistente: corpo em conformidade com o schema Error
+      [32m✔[39m 422 - estoque insuficiente: corpo em conformidade com o schema Error
+    GET /api/purchases
+      [32m✔[39m 200 - compras do usuário: corpo em conformidade com array de Purchase
+      [32m✔[39m 401 - sem token: corpo em conformidade com o schema Error
+    GET /api/purchases/{id}
+      [32m✔[39m 200 - compra encontrada: corpo em conformidade com o schema Purchase
+      [32m✔[39m 400 - ID inválido: corpo em conformidade com o schema Error
+      [32m✔[39m 401 - sem token: corpo em conformidade com o schema Error
+      [32m✔[39m 404 - compra inexistente: corpo em conformidade com o schema Error
+
+  Usuários - GET /api/users/me
+    [32m✔[39m 200 - usuário autenticado: corpo em conformidade com o schema User
+    [32m✔[39m 401 - sem token: corpo em conformidade com o schema Error
+
+
+  29 passing (909ms)
+
+[mochawesome] Report JSON saved to C:\projetos\compras\relatorios\mochawesome\relatorio-testes-api.json
+
+[mochawesome] Report HTML saved to C:\projetos\compras\relatorios\mochawesome\relatorio-testes-api.html
+
+assets
+relatorio-testes-api.html
+relatorio-testes-api.json</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 23:05</div><div class="txt"><p>Os 29 testes passaram. Antes de concluir, vou confirmar que a asserção <code>matchSchema</code> de fato reprova um corpo fora do schema (para não ter um teste que sempre passa):</p></div></div><details class="tools"><summary>🔧 1 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; cat &gt; test/_sanidade.mjs &lt;&lt;'EOF'</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; cat &gt; test/_sanidade.mjs &lt;&lt;'EOF'\nimport { expect, schemaDaResposta } from './helpers/schema.mjs';\nconst s = schemaDaResposta('/products/{id}', 'get', 200);\ntry { expect({ id: '1', price: 'caro', createdAt: 'ontem' }).to.matchSchema(s); console.log('NÃO REPROVOU'); } catch (e) { console.log(e.message); }\nconst err = schemaDaResposta('/purchases', 'post', 422);\ntry { expect({ error: 'x', requestId: 'nao-uuid', details: 5 }).to.matchSchema(err); console.log('NÃO REPROVOU'); } catch (e) { console.log(e.message); }\nEOF\nnode test/_sanidade.mjs; rm test/_sanidade.mjs"
+}</pre>
+<div class="lbl">Resultado</div><pre>esperado que o corpo estivesse em conformidade com o JSON Schema, mas há erros:
+  - /id must be integer
+  - /price must be number
+  - /createdAt must match format "date-time"
+esperado que o corpo estivesse em conformidade com o JSON Schema, mas há erros:
+  - /details must be array
+  - /details must be object
+  - /details must match exactly one schema in oneOf
+  - /requestId must match format "uuid"</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 23:05</div><div class="txt"><p>Os 29 testes de JSON Schema agora são testes automatizados com Mocha e Chai, e rodam com <code>npm test</code>. Na primeira execução, todos passaram em menos de 1 segundo, e o relatório Mochawesome foi gerado. Também confirmei que a validação de schema reprova um corpo errado: com tipos, formatos e <code>oneOf</code> inválidos, o teste falha e lista cada erro.</p><p><strong>Comandos:</strong></p><ul><li><code>npm test</code>: roda os testes e gera o relatório HTML do Mochawesome.</li><li><code>npm run test:spec</code>: só a saída no terminal, sem relatório.</li></ul><p>A API precisa estar de pé antes. Se não estiver, os testes param logo no início com uma mensagem clara.</p><p><strong>Como as regras foram atendidas:</strong></p><ul><li><strong>Mocha:</strong> escrita e execução dos testes; a configuração fica em <code>.mocharc.json</code>.</li><li><strong>Chai:</strong> cada teste confere com <code>expect</code> o status code, o <code>Content-Type</code> e o corpo contra o schema.<ul><li>Criei a asserção <code>expect(res.body).to.matchSchema(schema)</code>. Por baixo ela usa a biblioteca Ajv, e os schemas são lidos direto do <code>docs/swagger.json</code>: se o Swagger mudar, os testes acompanham.</li></ul></li><li><strong>Dados em JSON:</strong> ficam em <code>test/data/</code> (<code>auth.json</code>, <code>products.json</code>, <code>purchases.json</code>).</li><li><strong>Helpers reutilizáveis</strong> em <code>test/helpers/</code>:<ul><li><code>auth.mjs</code>: login e cabeçalho do token.</li><li><code>request.mjs</code>: envio das requisições e registro no relatório.</li><li><code>schema.mjs</code>: leitura dos schemas do Swagger e a asserção <code>matchSchema</code>.</li><li><code>data.mjs</code>: leitura dos JSON e geração de e-mails/nomes únicos.</li><li><code>env.mjs</code>: leitura do <code>.env</code>.</li><li><code>auxServer.mjs</code>: sobe a segunda instância da API para o teste de 503.</li></ul></li><li><strong><code>.env</code> na raiz:</strong> guarda a URL, o caminho do Swagger, as credenciais do admin e da cliente e a porta da instância auxiliar. Criei também um <code>.env.example</code> sem as senhas e incluí o <code>.env</code> no <code>.gitignore</code>. A API não lê esse arquivo; só os testes usam.</li><li><strong>Pastas por módulo:</strong> <code>test/health</code>, <code>test/auth</code>, <code>test/users</code>, <code>test/products</code> e <code>test/purchases</code>.</li><li><strong>Mochawesome:</strong> em cada teste, o relatório mostra a requisição enviada (com token e senha mascarados), o JSON Schema esperado e o corpo recebido.</li></ul><p><strong>Decisões que tomei e que você pode querer mudar:</strong></p><ul><li><strong>Arquivos <code>.mjs</code>:</strong> a versão atual do Chai só funciona nesse formato de módulo, então os testes usam <code>.mjs</code> em vez de <code>.js</code>.</li><li><strong>Dependências extras:</strong> além de Mocha, Chai e Mochawesome, instalei <code>supertest</code> (requisições), <code>ajv</code> e <code>ajv-formats</code> (validação do schema) e <code>dotenv</code> (leitura do <code>.env</code>).</li><li><strong>Teste do 200 de <code>GET /api/purchases/{id}</code>:</strong> antes de rodar, ele cria a própria compra. Assim não depende da ordem dos testes.</li></ul><p><strong>Consumo de estoque:</strong> cada execução faz 2 compras, que consomem 2 unidades do produto 1 (estoque 50) e 4 do produto 4. Depois de umas 25 execuções sem reiniciar a API, o estoque do produto 1 acaba e os testes de 201 passam a falhar. Reiniciar a API restaura o estoque.</p><p>Os arquivos ficam em <code>C:\projetos\compras\</code>:</p><ul><li><code>test\</code> (testes, helpers e dados)</li><li><code>.env</code></li><li><code>.env.example</code></li><li><code>.mocharc.json</code></li><li><code>relatorios\mochawesome\relatorio-testes-api.html</code></li></ul></div></div><div class="msg user"><div class="who">Você · 03/12/2026, 23:39</div><div class="txt"><p>Claude, exporta essa conversa para um html, pois quero re-ler depois</p></div></div><details class="tools"><summary>🔧 1 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Bash</b> cd C:/Users/Faria/.claude/projects/C--projetos-compras &amp;&amp; ls -la --time-style=+%H:%M *.jsonl | tail -5; f=$(ls -t *.jsonl | head -1); wc -l 
+… (40 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/Users/Faria/.claude/projects/C--projetos-compras &amp;&amp; ls -la --time-style=+%H:%M *.jsonl | tail -5; f=$(ls -t *.jsonl | head -1); wc -l \"$f\"; head -c 1500 \"$f\"; echo; node -e \"\nconst fs=require('fs');const L=fs.readFileSync(process.argv[1],'utf8').trim().split('\\n').map(l=&gt;JSON.parse(l));\nconst c={};for(const o of L){const k=o.type+(o.message?':'+(Array.isArray(o.message.content)?o.message.content.map(x=&gt;x.type).join(','):'str'):'');c[k]=(c[k]||0)+1}console.log(c)\" \"$f\""
+}</pre>
+<div class="lbl">Resultado</div><pre>-rw-r--r-- 1 Faria 197121  843298 12:04 02775479-ef6e-4e9c-8441-9c2d15725eaa.jsonl
+-rw-r--r-- 1 Faria 197121 1214980 23:39 4e69d2e2-fb6f-4e2f-89d0-f1526df58adc.jsonl
+-rw-r--r-- 1 Faria 197121  603411 23:40 935609a9-99c1-4957-abc5-779c3bc1e7ea.jsonl
+-rw-r--r-- 1 Faria 197121  363439 21:18 9a337c97-3f70-47e8-9f5a-6d379b85fd59.jsonl
+-rw-r--r-- 1 Faria 197121  360492 20:41 a0f4b1fb-180f-4604-8345-5fb288ba6d9f.jsonl
+397 4e69d2e2-fb6f-4e2f-89d0-f1526df58adc.jsonl
+{"type":"mode","mode":"normal","sessionId":"4e69d2e2-fb6f-4e2f-89d0-f1526df58adc"}
+{"type":"session-owner","accountUuid":"1d844387-55fe-4631-91af-4baa238a72f2","organizationUuid":"387cf06f-a857-458a-b424-f294d993ee5b","via":"login","sessionId":"4e69d2e2-fb6f-4e2f-89d0-f1526df58adc"}
+{"type":"derived-from","v":1,"sessionId":"4e69d2e2-fb6f-4e2f-89d0-f1526df58adc","sessions":[{"type":"claude_code_session","id":"9a337c97-3f70-47e8-9f5a-6d379b85fd59","via":"clear"}]}
+{"type":"file-history-snapshot","messageId":"fac0a3ba-54bb-4b88-bedf-27da263e86e1","snapshot":{"messageId":"fac0a3ba-54bb-4b88-bedf-27da263e86e1","trackedFileBackups":{},"timestamp":"2026-12-04T00:18:16.026Z"},"isSnapshotUpdate":false}
+{"parentUuid":null,"isSidechain":false,"type":"user","message":{"role":"user","content":"&lt;local-command-caveat&gt;The command below was run directly in Claude Code, not sent to you as a request, and its output goes straight to the user. It's recorded here as context for later messages.&lt;/local-command-caveat&gt;"},"isMeta":true,"rowSource":"harness","uuid":"f3105d8a-d313-483c-8540-621f0451b9e2","timestamp":"2026-12-04T00:18:16.025Z","userType":"external","entrypoint":"cli","cwd":"C:\\projetos\\compras","sessionId":"4e69d2e2-fb6f-4e2f-89d0-f1526df58adc","version":"2.1.336","gitBranch":"HEAD","dataFlowOn":true}
+{"parentUuid":"f3105d8a-d313-483c-8540-621f0451b9e2","isSidechain":false,"type":"user","message":{"role":"user","content":"&lt;command-name&gt;/clear&lt;/command-name&gt;\n            &lt;command-messag
+{
+  mode: 20,
+  'session-owner': 20,
+  'derived-from': 1,
+  'file-history-snapshot': 12,
+  'user:str': 9,
+  system: 17,
+  'data-flow-records': 39,
+  attachment: 20,
+  'atis-latch': 20,
+  'api-request-shape': 1,
+  'api-request-blob:text,text,text,text,text,text': 2,
+  'api-request-blob:text,tool_addition,tool_addition,tool_addition': 1,
+  'api-request': 33,
+  'last-prompt': 19,
+  'ai-title': 19,
+  'tools-used': 5,
+  'assistant:thinking': 25,
+  'assistant:tool_use': 47,
+  'user:tool_result': 46,
+  'assistant:text': 15,
+  'file-history-delta': 18,
+  'api-request-blob:text': 4,
+  'api-request-blob:thinking,tool_use,tool_use,tool_use,tool_use': 1,
+  'api-request-blob:text,tool_use,tool_use,tool_use,tool_use': 1,
+  'user:text': 1,
+  'api-request-blob:text,text,text': 1
+}
+Shell cwd was reset to C:\projetos\compras</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 23:39</div><div class="txt"><p>Encontrei o histórico da sessão atual. Vou gerar o HTML com as mensagens, as respostas e as ferramentas usadas (recolhidas), sem o raciocínio interno.</p></div></div><details class="tools"><summary>🔧 4 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Write</b> C:\Users\Faria\AppData\Local\Temp\claude\s\580370518262\scratchpad\export.js</summary>
+<div class="lbl">Entrada</div><pre>// Converte o transcript .jsonl do Claude Code em uma página HTML legível.
+const fs = require('fs');
+const [, , src, out] = process.argv;
+const linhas = fs.readFileSync(src, 'utf8').trim().split('\n').map((l) =&gt; { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+
+const esc = (s) =&gt; String(s).replace(/&amp;/g, '&amp;amp;').replace(/&lt;/g, '&amp;lt;').replace(/&gt;/g, '&amp;gt;');
+
+// Markdown simples: blocos de código, tabelas, títulos, listas, parágrafos, negrito, itálico, código e links.
+function inline(t) {
+  const codes = [];
+  t = t.replace(/`([^`]+)`/g, (m, c) =&gt; { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  t = esc(t)
+    .replace(/\*\*([^*]+)\*\*/g, '&lt;strong&gt;$1&lt;/strong&gt;')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1&lt;em&gt;$2&lt;/em&gt;')
+    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '&lt;a href="$2"&gt;$1&lt;/a&gt;');
+  return t.replace(/\u0000(\d+)\u0000/g, (m, i) =&gt; `&lt;code&gt;${esc(codes[i])}&lt;/code&gt;`);
+}
+function md(src) {
+  const ls = src.replace(/\r/g, '').split('\n');
+  let html = ''; let i = 0;
+  while (i &lt; ls.length) {
+    const l = ls[i];
+    if (/^```/.test(l)) {
+      const buf = []; i++;
+      while (i &lt; ls.length &amp;&amp; !/^```/.test(ls[i])) buf.push(ls[i++]);
+      i++; html += `&lt;pre&gt;&lt;code&gt;${esc(buf.join('\n'))}&lt;/code&gt;&lt;/pre&gt;`; continue;
+    }
+    if (/^\s*\|.*\|\s*$/.test(l) &amp;&amp; i + 1 &lt; ls.length &amp;&amp; /^\s*\|[\s:|-]+\|\s*$/.test(ls[i + 1])) {
+      const row = (r) =&gt; r.trim().replace(/^\||\|$/g, '').split('|').map((c) =&gt; c.trim());
+      const head = row(l); i += 2; const body = [];
+      while (i &lt; ls.length &amp;&amp; /^\s*\|.*\|\s*$/.test(ls[i])) body.push(row(ls[i++]));
+      html += `&lt;table&gt;&lt;thead&gt;&lt;tr&gt;${head.map((c) =&gt; `&lt;th&gt;${inline(c)}&lt;/th&gt;`).join('')}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${body.map((r) =&gt; `&lt;tr&gt;${r.map((c) =&gt; `&lt;td&gt;${inline(c)}&lt;/td&gt;`).join('')}&lt;/tr&gt;`).join('')}&lt;/tbody&gt;&lt;/table&gt;`;
+      continue;
+    }
+    const h = l.match(/^(#{1,6})\s+(.*)/);
+    if (h) { const n = Math.min(h[1].length + 1, 6); html += `&lt;h${n}&gt;${inline(h[2])}&lt;/h${n}&gt;`; i++; continue; }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      // lista com aninhamento por indentação
+      const items = [];
+      while (i &lt; ls.length &amp;&amp; (/^\s*([-*]|\d+\.)\s+/.test(ls[i]) || (/^\s{2,}\S/.test(ls[i]) &amp;&amp; items.length))) {
+        const m = ls[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)/);
+        if (m) items.push({ ind: m[1].length, ord: /\d/.test(m[2]), txt: m[3] });
+        else items[items.length - 1].txt += ' ' + ls[i].trim();
+        i++;
+      }
+      const build = (arr, start, ind) =&gt; {
+        let s = ''; let j = start; const ord = arr[start].ord;
+        while (j &lt; arr.length &amp;&amp; arr[j].ind &gt;= ind) {
+          if (arr[j].ind &gt; ind) { const [sub, nj] = build(arr, j, arr[j].ind); s = s.replace(/&lt;\/li&gt;$/, sub + '&lt;/li&gt;'); j = nj; continue; }
+          s += `&lt;li&gt;${inline(arr[j].txt)}&lt;/li&gt;`; j++;
+        }
+        return [`&lt;${ord ? 'ol' : 'ul'}&gt;${s}&lt;/${ord ? 'ol' : 'ul'}&gt;`, j];
+      };
+      let j = 0;
+      while (j &lt; items.length) { const [s, nj] = build(items, j, items[j].ind); html += s; j = nj; }
+      continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    const buf = [];
+    while (i &lt; ls.length &amp;&amp; ls[i].trim() &amp;&amp; !/^(```|#{1,6}\s|\s*([-*]|\d+\.)\s)/.test(ls[i]) &amp;&amp; !/^\s*\|.*\|\s*$/.test(ls[i])) buf.push(ls[i++]);
+    html += `&lt;p&gt;${buf.map(inline).join('&lt;br&gt;')}&lt;/p&gt;`;
+  }
+  return html;
+}
+
+function textoDoUsuario(t) {
+  t = t.replace(/&lt;system-reminder&gt;[\s\S]*?&lt;\/system-reminder&gt;/g, '').replace(/&lt;local-command-caveat&gt;[\s\S]*?&lt;\/local-command-caveat&gt;/g, '');
+  const cmd = t.match(/&lt;command-name&gt;([^&lt;]*)&lt;\/command-name&gt;/);
+  if (cmd) {
+    const saida = (t.match(/&lt;local-command-stdout&gt;([\s\S]*?)&lt;\/local-command-stdout&gt;/) || [])[1];
+    const resto = t.replace(/&lt;command-[a-z]+&gt;[\s\S]*?&lt;\/command-[a-z]+&gt;/g, '').replace(/&lt;local-command-stdout&gt;[\s\S]*?&lt;\/local-command-stdout&gt;/g, '').trim();
+    // Corpo de skill expandido: mostra só o nome do comando
+    const corpo = /^Base directory for this skill/m.test(resto) ? '' : resto;
+    return { cmd: cmd[1].trim(), saida: saida?.trim(), corpo };
+  }
+  t = t.replace(/&lt;pasted_content[^&gt;]*&gt;/g, '').replace(/&lt;\/pasted_content[^&gt;]*&gt;/g, '').trim();
+  return { corpo: t };
+}
+
+const curto = (v, n) =&gt; { const s = typeof v === 'string' ? v : JSON.stringify(v, null, 2); return s.length &gt; n ? s.slice(0, n) + `\n… (${s.length - n} caracteres omitidos)` : s; };
+function resumoFerramenta(nome, inp) {
+  if (!inp) return '';
+  return inp.description || inp.file_path || inp.command?.split('\n')[0] || inp.pattern || inp.title || (inp.questions ? inp.questions.map((q) =&gt; q.header).join(', ') : '') || '';
+}
+
+const resultados = {};
+for (const o of linhas) {
+  if (o.type === 'user' &amp;&amp; Array.isArray(o.message?.content)) {
+    for (const c of o.message.content) if (c.type === 'tool_result') {
+      const v = Array.isArray(c.content) ? c.content.map((x) =&gt; x.text || '').join('\n') : c.content;
+      resultados[c.tool_use_id] = { v, erro: c.is_error };
+    }
+  }
+}
+
+let corpo = ''; let ferramentas = []; let primeiro = null; let ultimo = null;
+const fecharFerramentas = () =&gt; {
+  if (!ferramentas.length) return;
+  corpo += `&lt;details class="tools"&gt;&lt;summary&gt;🔧 ${ferramentas.length} ação(ões) com ferramentas&lt;/summary&gt;${ferramentas.join('')}&lt;/details&gt;`;
+  ferramentas = [];
+};
+const hora = (ts) =&gt; new Date(ts).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
+
+for (const o of linhas) {
+  if (o.isSidechain) continue;
+  if (o.timestamp &amp;&amp; (o.type === 'user' || o.type === 'assistant')) { primeiro ??= o.timestamp; ultimo = o.timestamp; }
+  if (o.type === 'user' &amp;&amp; typeof o.message?.content === 'string' &amp;&amp; !o.isMeta) {
+    const u = textoDoUsuario(o.message.content);
+    if (!u.cmd &amp;&amp; !u.corpo) continue;
+    fecharFerramentas();
+    if (u.cmd) {
+      corpo += `&lt;div class="cmd"&gt;⌘ &lt;code&gt;${esc(u.cmd)}&lt;/code&gt;${u.saida ? ` → ${esc(u.saida)}` : ''}&lt;/div&gt;`;
+      if (u.corpo) corpo += `&lt;div class="msg user"&gt;&lt;div class="who"&gt;Você · ${hora(o.timestamp)}&lt;/div&gt;&lt;div class="txt"&gt;${md(u.corp
+… (3770 caracteres omitidos)</pre>
+<div class="lbl">Resultado</div><pre>File created successfully at: C:\Users\Faria\AppData\Local\Temp\claude\s\580370518262\scratchpad\export.js (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; node "C:/Users/Faria/AppData/Local/Temp/claude/s/580370518262/scratchpad/export.js" "C:/Users/Faria/.claude/projec
+… (357 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; node \"C:/Users/Faria/AppData/Local/Temp/claude/s/580370518262/scratchpad/export.js\" \"C:/Users/Faria/.claude/projects/C--projetos-compras/4e69d2e2-fb6f-4e2f-89d0-f1526df58adc.jsonl\" \"C:/projetos/compras/conversa-claude.html\" &amp;&amp; grep -o '&lt;div class=\"who\"&gt;[^&lt;]*' conversa-claude.html | head -40; grep -o '&lt;div class=\"cmd\"&gt;[^\\n]\\{0,120\\}' conversa-claude.html | head; grep -c 'class=\"tool\"' conversa-claude.html; grep -c 'system-reminder\\|pasted_content' conversa-claude.html"
+}</pre>
+<div class="lbl">Resultado</div><pre>ok C:/projetos/compras/conversa-claude.html 152 KB
+&lt;div class="who"&gt;Você · 03/12/2026, 21:19
+&lt;div class="who"&gt;Claude · 03/12/2026, 21:19
+&lt;div class="who"&gt;Claude · 03/12/2026, 21:20
+&lt;div class="who"&gt;Claude · 03/12/2026, 21:20
+&lt;div class="who"&gt;Você · 03/12/2026, 21:38
+&lt;div class="who"&gt;Claude · 03/12/2026, 21:40
+&lt;div class="who"&gt;Claude · 03/12/2026, 21:40
+&lt;div class="who"&gt;Você · 03/12/2026, 21:48
+&lt;div class="who"&gt;Claude · 03/12/2026, 21:49
+&lt;div class="who"&gt;Claude · 03/12/2026, 21:49
+&lt;div class="who"&gt;Claude · 03/12/2026, 21:54
+&lt;div class="who"&gt;Claude · 03/12/2026, 22:00
+&lt;div class="who"&gt;Você · 03/12/2026, 22:00
+&lt;div class="who"&gt;Claude · 03/12/2026, 22:01
+&lt;div class="who"&gt;Você · 03/12/2026, 23:03
+&lt;div class="who"&gt;Claude · 03/12/2026, 23:03
+&lt;div class="who"&gt;Claude · 03/12/2026, 23:04
+&lt;div class="who"&gt;Claude · 03/12/2026, 23:04
+&lt;div class="who"&gt;Claude · 03/12/2026, 23:05
+&lt;div class="who"&gt;Claude · 03/12/2026, 23:05
+&lt;div class="who"&gt;Você · 03/12/2026, 23:39
+&lt;div class="who"&gt;Claude · 03/12/2026, 23:39
+&lt;div class="cmd"&gt;⌘ &lt;code&gt;/clear&lt;/code&gt;&lt;/div&gt;&lt;div class="msg user"&gt;&lt;div class="who"&gt;Você · 03/12/2026, 21:19&lt;/div&gt;&lt;div class="txt"&gt;&lt;p&gt;Obje
+&lt;div class="cmd"&gt;⌘ &lt;code&gt;/testar-jso
+48
+2</pre></details><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; grep -o '&lt;div class="cmd"&gt;.\{0,90\}' conversa-claude.html; grep -o '.\{80\}\(system-reminder\|pasted_content\).\{4
+… (25 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; grep -o '&lt;div class=\"cmd\"&gt;.\\{0,90\\}' conversa-claude.html; grep -o '.\\{80\\}\\(system-reminder\\|pasted_content\\).\\{40\\}' conversa-claude.html"
+}</pre>
+<div class="lbl">Resultado</div><pre>&lt;div class="cmd"&gt;⌘ &lt;code&gt;/clear&lt;/code&gt;&lt;/div&gt;&lt;div class="msg user"&gt;&lt;div class="who"&gt;Você · 03/12/2026, 21:19
+&lt;div class="cmd"&gt;⌘ &lt;code&gt;/testar-json-schema-de-apis&lt;/code&gt;&lt;/div&gt;&lt;div class="msg claude"&gt;&lt;div class="who"&gt;C</pre></details><details class="tool"><summary><b>Bash</b> cd C:/Users/Faria/.claude/projects/C--projetos-compras &amp;&amp; grep -n 'system-reminder\|pasted_content' C:/projetos/compras/conversa-claude.html
+… (160 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/Users/Faria/.claude/projects/C--projetos-compras &amp;&amp; grep -n 'system-reminder\\|pasted_content' C:/projetos/compras/conversa-claude.html | cut -c1-200; grep -o '\"type\":\"system\",\"subtype\":\"[a-z_]*\"[^}]\\{0,200\\}' 4e69d2e2-fb6f-4e2f-89d0-f1526df58adc.jsonl | grep -i 'skills\\|feedback' | cut -c1-300"
+}</pre>
+<div class="lbl">Resultado</div><pre>2031:  t = t.replace(/&amp;lt;system-reminder&amp;gt;[\s\S]*?&amp;lt;\/system-reminder&amp;gt;/g, '').replace(/&amp;lt;local-command-caveat&amp;gt;[\s\S]*?&amp;lt;\/local-command-caveat&amp;gt;/g, '');
+2040:  t = t.replace(/&amp;lt;pasted_content[^&amp;gt;]*&amp;gt;/g, '').replace(/&amp;lt;\/pasted_content[^&amp;gt;]*&amp;gt;/g, '').trim();
+"type":"system","subtype":"local_command","content":"&lt;command-name&gt;/skills&lt;/command-name&gt;\n            &lt;command-message&gt;skills&lt;/command-message&gt;\n            &lt;command-args&gt;&lt;/command-args&gt;","level":"info","timestamp":"2026-12-04T00:53:02.757Z
+"type":"system","subtype":"local_command","content":"&lt;command-name&gt;/skills&lt;/command-name&gt;\n            &lt;command-message&gt;skills&lt;/command-message&gt;\n            &lt;command-args&gt;&lt;/command-args&gt;","level":"info","timestamp":"2026-12-04T00:53:40.271Z
+"type":"system","subtype":"local_command","content":"&lt;command-name&gt;/feedback&lt;/command-name&gt;\n            &lt;command-message&gt;feedback&lt;/command-message&gt;\n            &lt;command-args&gt;&lt;/command-args&gt;","level":"info","timestamp":"2026-12-04T01:04:48.
+"type":"system","subtype":"local_command","content":"&lt;local-command-stdout&gt;Feedback sent (receipt 01ef01e7-44b6-4b7b-b4a2-4389217952c7)&lt;/local-command-stdout&gt;","level":"info","timestamp":"2026-12-04T01:04:48.271Z","uuid":"feb88c10-6481-4fda-
+Shell cwd was reset to C:\projetos\compras</pre></details></details><div class="msg claude"><div class="who">Claude · 03/12/2026, 23:40</div><div class="txt"><p>Faltam os comandos <code>/skills</code> e <code>/feedback</code>, que ficam registrados de outro jeito. Vou incluí-los:</p></div></div><details class="tools"><summary>🔧 2 ação(ões) com ferramentas</summary><details class="tool"><summary><b>Edit</b> C:\Users\Faria\AppData\Local\Temp\claude\s\580370518262\scratchpad\export.js</summary>
+<div class="lbl">Entrada</div><pre>{
+  "replace_all": false,
+  "file_path": "C:\\Users\\Faria\\AppData\\Local\\Temp\\claude\\s\\580370518262\\scratchpad\\export.js",
+  "old_string": "  if (o.type === 'user' &amp;&amp; typeof o.message?.content === 'string' &amp;&amp; !o.isMeta) {",
+  "new_string": "  if (o.type === 'system' &amp;&amp; o.subtype === 'local_command' &amp;&amp; typeof o.content === 'string') {\n    const nome = (o.content.match(/&lt;command-name&gt;([^&lt;]*)&lt;\\/command-name&gt;/) || [])[1];\n    const saida = (o.content.match(/&lt;local-command-stdout&gt;([\\s\\S]*?)&lt;\\/local-command-stdout&gt;/) || [])[1];\n    if (nome) { fecharFerramentas(); corpo += `&lt;div class=\"cmd\"&gt;⌘ &lt;code&gt;${esc(nome.trim())}&lt;/code&gt;&lt;/div&gt;`; }\n    else if (saida?.trim()) corpo = corpo.replace(/&lt;\\/div&gt;$/, ` → ${esc(saida.trim())}&lt;/div&gt;`);\n    continue;\n  }\n  if (o.type === 'user' &amp;&amp; typeof o.message?.content === 'string' &amp;&amp; !o.isMeta) {"
+}</pre>
+<div class="lbl">Resultado</div><pre>The file C:\Users\Faria\AppData\Local\Temp\claude\s\580370518262\scratchpad\export.js has been updated successfully. (file state is current in your context — no need to Read it back)</pre></details><details class="tool"><summary><b>Bash</b> cd C:/projetos/compras &amp;&amp; node "C:/Users/Faria/AppData/Local/Temp/claude/s/580370518262/scratchpad/export.js" "C:/Users/Faria/.claude/projec
+… (186 caracteres omitidos)</summary>
+<div class="lbl">Entrada</div><pre>{
+  "command": "cd C:/projetos/compras &amp;&amp; node \"C:/Users/Faria/AppData/Local/Temp/claude/s/580370518262/scratchpad/export.js\" \"C:/Users/Faria/.claude/projects/C--projetos-compras/4e69d2e2-fb6f-4e2f-89d0-f1526df58adc.jsonl\" \"C:/projetos/compras/conversa-claude.html\" &amp;&amp; grep -o '&lt;div class=\"cmd\"&gt;[^/]*/[a-z-]*&lt;/code&gt;[^&lt;]*' conversa-claude.html"
+}</pre>
+</details></details>
+</main></body></html>

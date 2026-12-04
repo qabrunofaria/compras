@@ -1,0 +1,13 @@
+{
+  "spec": ["test/**/*.test.mjs"],
+  "require": ["test/hooks.mjs"],
+  "timeout": 15000,
+  "reporter": "mochawesome",
+  "reporter-option": [
+    "reportDir=relatorios/mochawesome",
+    "reportFilename=relatorio-testes-api",
+    "reportTitle=API de Compras - Testes de JSON Schema",
+    "reportPageTitle=API de Compras - Testes de JSON Schema",
+    "charts=true"
+  ]
+}
