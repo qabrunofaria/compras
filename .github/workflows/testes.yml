@@ -73,7 +73,7 @@ jobs:
 
       - name: Publicar relatório dos testes
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: relatorio-testes
           path: relatorios/mochawesome/
