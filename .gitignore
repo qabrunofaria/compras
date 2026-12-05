@@ -1,5 +1,5 @@
 node_modules/
 logs/
 .env
-relatorios/mochawesome/
+relatorios/
 .claude/settings.local.json
