@@ -1,10 +1,10 @@
 name: Testes automatizados
 
 on:
-  # Push em qualquer branch criada a partir da main (a própria main fica de fora)
+  # Push em qualquer branch, incluindo a main
   push:
-    branches-ignore:
-      - main
+    branches:
+      - '**'
   # Pull requests para a main: é este check que bloqueia o merge quando falha
   pull_request:
     branches:
